@@ -9,6 +9,13 @@ export interface ThemePalette {
   textMuted: string;
   borderDefault: string;
   borderSubtle: string;
+  // Higher contrast variants for interactive controls and small metadata.
+  action: string;
+  onAction: string;
+  secondaryLabel: string;
+  segmentTrack: string;
+  fileIcon: string;
+  fileTile: string;
   accent: string;
   accentSoft: string;
   success: string;
@@ -19,6 +26,12 @@ export interface ThemePalette {
 
 export const LIGHT_PALETTE: ThemePalette = {
   bgPrimary: '#F7F5F2',
+  action: '#306C56',
+  onAction: '#FFFFFF',
+  secondaryLabel: '#666B68',
+  segmentTrack: '#EAEAE6',
+  fileIcon: '#3166AD',
+  fileTile: '#EAF2FF',
   bgSurface: '#FFFFFF',
   bgElevated: '#F5F5F5',
   textPrimary: '#2C2C2C',
@@ -36,6 +49,12 @@ export const LIGHT_PALETTE: ThemePalette = {
 
 export const DARK_PALETTE: ThemePalette = {
   bgPrimary: '#1C1C1E',
+  action: '#90DABB',
+  onAction: '#10372C',
+  secondaryLabel: '#B5B9B6',
+  segmentTrack: '#303033',
+  fileIcon: '#9EC5FF',
+  fileTile: '#25364C',
   bgSurface: '#242426',
   bgElevated: '#2C2C2E',
   textPrimary: '#E5E2DC',

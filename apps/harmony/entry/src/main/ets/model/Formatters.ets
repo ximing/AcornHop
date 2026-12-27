@@ -1,4 +1,4 @@
-import { TimeFilter, TransferFilter, TransferSession } from './Types';
+import { ThemeMode, TimeFilter, TransferFilter, TransferSession } from './Types';
 
 export const DEFAULT_SERVER_URL: string = 'https://zs.aimo.plus';
 
@@ -64,25 +64,7 @@ export function formatEta(seconds: number): string {
   return `${Math.round(seconds / 3600)}h`;
 }
 
-export function formatTransferRelativeTime(timestampSeconds: number, nowMs?: number): string {
-  const now = nowMs !== undefined ? nowMs : Date.now();
-  const diff = Math.max(0, now - timestampSeconds * 1000);
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) {
-    return 'JUST NOW';
-  }
-  if (minutes < 60) {
-    return `${minutes}M AGO`;
-  }
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) {
-    return `${hours}H AGO`;
-  }
-  const days = Math.floor(hours / 24);
-  return `${days}D AGO`;
-}
-
-export function formatNoteRelativeTime(timestampSeconds: number, nowMs?: number): string {
+export function formatRelativeTime(timestampSeconds: number, nowMs?: number): string {
   const now = nowMs !== undefined ? nowMs : Date.now();
   const diff = Math.max(0, now / 1000 - timestampSeconds);
   if (diff < 60) {
@@ -169,6 +151,19 @@ export function filterTransfers(
   return result;
 }
 
+// Count only records appended after the last item matching the current filter.
+// First loads and refreshes without an overlapping item are not new arrivals.
+export function countNewTransfers(items: TransferSession[], previousId: string): number {
+  if (previousId) {
+    for (let i = items.length - 1; i >= 0; i--) {
+      if (items[i].id === previousId) {
+        return items.length - i - 1;
+      }
+    }
+  }
+  return 0;
+}
+
 export function buildNoteEmbedUrl(
   serverUrl: string,
   noteId: string,
@@ -177,7 +172,8 @@ export function buildNoteEmbedUrl(
   displayName: string,
   query?: string,
   matchStart?: number,
-  matchEnd?: number
+  matchEnd?: number,
+  theme?: ThemeMode
 ): string {
   const base = normalizeServerUrl(serverUrl);
   let url =
@@ -185,6 +181,9 @@ export function buildNoteEmbedUrl(
     `?access_token=${encodeURIComponent(accessToken)}` +
     `&user_id=${encodeURIComponent(userId)}` +
     `&user_name=${encodeURIComponent(displayName)}`;
+  if (theme) {
+    url += `&theme=${theme}`;
+  }
   const trimmedQ = query ? query.trim() : '';
   if (trimmedQ.length > 0) {
     url += `&q=${encodeURIComponent(trimmedQ)}`;

@@ -2,7 +2,7 @@ export type TransferFilter = 'all' | 'file' | 'text';
 export type TimeFilter = 'all' | 'today' | 'week' | 'month';
 export type ThemeMode = 'light' | 'dark';
 export type ThemePreference = 'system' | 'light' | 'dark';
-export type AppSection = 'transfers' | 'notes' | 'downloads' | 'search' | 'settings';
+export type AppSection = 'transfers' | 'notes' | 'settings';
 export type UploadStatus = 'uploading' | 'completed' | 'failed' | 'cancelled';
 export type DownloadStatus = 'downloading' | 'completed' | 'failed';
 

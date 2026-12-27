@@ -1,7 +1,7 @@
 import { TransferItem, TransferSession } from '../model/Types';
 import {
   formatSize,
-  formatTransferRelativeTime,
+  formatRelativeTime,
   isImageMimeType,
   isLongTextPreview,
 } from '../model/Formatters';
@@ -14,6 +14,7 @@ export struct TransferCard {
   @Prop transfer: TransferSession;
   @Prop palette: ThemePalette;
   @Prop selected: boolean = false;
+  @Prop compact: boolean = false;
   onSelect: (transfer: TransferSession) => void = () => {};
   onDownload: (transfer: TransferSession) => void = () => {};
 
@@ -86,144 +87,128 @@ export struct TransferCard {
     }
   }
 
-  build() {
-    Row({ space: 12 }) {
-      // Leading icon / thumbnail
-      Stack() {
-        if (
-          this.getFirstItem()?.type !== 'text' &&
-          isImageMimeType(this.getFirstItem()?.mimeType) &&
-          this.thumbnailUrl.length > 0
-        ) {
-          Image(this.thumbnailUrl)
-            .width(42)
-            .height(42)
-            .borderRadius(10)
-            .objectFit(ImageFit.Cover)
-        } else {
-          Image(
-            this.getFirstItem()?.type === 'text'
-              ? $r('app.media.ic_text')
-              : isImageMimeType(this.getFirstItem()?.mimeType)
-                ? $r('app.media.ic_image')
-                : $r('app.media.ic_file')
-          )
-            .width(20)
-            .height(20)
-            .fillColor(this.palette.textSecondary)
-        }
-      }
-      .width(42)
-      .height(42)
-      .borderRadius(10)
-      .backgroundColor(this.palette.bgElevated)
-      .clip(true)
-      .alignContent(Alignment.Center)
+  private isText(): boolean {
+    return this.getFirstItem()?.type === 'text';
+  }
 
-      // Center body
-      Column({ space: 3 }) {
-        if (this.getFirstItem()?.type === 'text') {
-          Text(this.getFirstItem()?.content || 'Text')
-            .fontSize(14)
+  @Builder
+  private TypeIcon() {
+    Stack() {
+      if (this.thumbnailUrl.length > 0) {
+        Image(this.thumbnailUrl)
+          .width(this.compact ? 36 : 44)
+          .height(this.compact ? 36 : 44)
+          .objectFit(ImageFit.Cover)
+          .onError(() => {
+            this.thumbnailUrl = '';
+          })
+      } else if (this.isText()) {
+        SymbolGlyph($r('sys.symbol.text_alignleft'))
+          .fontSize(this.compact ? 20 : 24)
+          .fontColor([this.palette.action])
+      } else {
+        SymbolGlyph(isImageMimeType(this.getFirstItem()?.mimeType)
+          ? $r('sys.symbol.picture_fill') : $r('sys.symbol.doc_text_fill'))
+          .fontSize(this.compact ? 20 : 24)
+          .fontColor([this.palette.fileIcon])
+      }
+    }
+    .width(this.compact ? 36 : 44)
+    .height(this.compact ? 36 : 44)
+    .borderRadius(this.compact ? 12 : 14)
+    .backgroundColor(this.isText() ? this.palette.accentSoft : this.palette.fileTile)
+    .clip(true)
+  }
+
+  @Builder
+  private Actions() {
+    Row() {
+      if (!this.compact && !this.isText() && this.getFirstItem()?.storageType === 's3') {
+        Button({ type: ButtonType.Circle, stateEffect: true }) {
+          SymbolGlyph($r('sys.symbol.link'))
+            .fontSize(19)
+            .fontColor([this.palette.secondaryLabel])
+        }
+        .width(40)
+        .height(40)
+        .accessibilityText('复制外链')
+        .backgroundColor(Color.Transparent)
+        .onClick(() => {
+          void this.handleCopyLink();
+        })
+      }
+
+      Button({ type: ButtonType.Circle, stateEffect: true }) {
+        SymbolGlyph(this.isText() ? $r('sys.symbol.square_and_square') : $r('sys.symbol.download'))
+          .fontSize(20)
+          .fontColor([this.palette.action])
+      }
+      .width(40)
+      .height(40)
+      .accessibilityText(this.isText() ? '复制文本' : '下载文件')
+      .backgroundColor(this.palette.accentSoft)
+      .onClick(() => {
+        if (this.isText()) {
+          void this.handleCopyText();
+        } else {
+          this.onDownload(this.transfer);
+        }
+      })
+    }
+  }
+
+  build() {
+    Row({ space: this.compact ? 8 : 12 }) {
+      this.TypeIcon()
+      Column({ space: 5 }) {
+        if (this.isText()) {
+          Text(this.getFirstItem()?.content || '文本')
+            .fontSize(16)
+            .fontColor(this.palette.textPrimary)
+            .maxLines(this.expanded ? 999 : 3)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .lineHeight(23)
+            .width('100%')
+        } else {
+          Text(this.getFirstItem()?.name || this.transfer.originalFileName || '文件')
+            .fontSize(16)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.textPrimary)
-            .maxLines(this.expanded ? 999 : 2)
+            .maxLines(2)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .lineHeight(20)
             .width('100%')
+        }
 
-          if (isLongTextPreview(this.getFirstItem()?.content)) {
+        Row({ space: 8 }) {
+          Text((this.isText() ? '文本' : formatSize(this.getFirstItem()?.size ?? this.transfer.totalSize))
+            + ' · ' + formatRelativeTime(this.transfer.createdAt))
+            .fontSize(this.compact ? 12 : 13)
+            .fontColor(this.palette.secondaryLabel)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          if (this.isText() && isLongTextPreview(this.getFirstItem()?.content)) {
             Text(this.expanded ? '收起' : '展开')
-              .fontSize(12)
-              .fontColor(this.palette.accent)
-              .padding({ top: 2, bottom: 2 })
+              .fontSize(13)
+              .fontColor(this.palette.action)
               .onClick(() => {
                 this.expanded = !this.expanded;
               })
           }
-
-          Text(`Text · ${formatTransferRelativeTime(this.transfer.createdAt)}`)
-            .fontSize(12)
-            .fontColor(this.palette.textSecondary)
-        } else {
-          Text(this.getFirstItem()?.name || this.transfer.originalFileName || 'File')
-            .fontSize(14)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(this.palette.textPrimary)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .width('100%')
-
-          Text(
-            `${this.getFirstItem()?.size ? formatSize(this.getFirstItem()!.size) : formatSize(this.transfer.totalSize)} · ${formatTransferRelativeTime(this.transfer.createdAt)}`
-          )
-            .fontSize(12)
-            .fontColor(this.palette.textSecondary)
         }
       }
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Start)
-
-      // Trailing quick actions
-      Row({ space: 4 }) {
-        if (this.getFirstItem()?.type === 'text') {
-          Button({ type: ButtonType.Normal, stateEffect: true }) {
-            Image($r('app.media.ic_copy'))
-              .width(18)
-              .height(18)
-              .fillColor(this.palette.textSecondary)
-          }
-          .width(34)
-          .height(34)
-          .borderRadius(8)
-          .backgroundColor(Color.Transparent)
-          .onClick(() => {
-            void this.handleCopyText();
-          })
-        } else {
-          if (this.getFirstItem()?.storageType === 's3') {
-            Button({ type: ButtonType.Normal, stateEffect: true }) {
-              Image($r('app.media.ic_link'))
-                .width(18)
-                .height(18)
-                .fillColor(this.palette.textSecondary)
-            }
-            .width(34)
-            .height(34)
-            .borderRadius(8)
-            .backgroundColor(Color.Transparent)
-            .onClick(() => {
-              void this.handleCopyLink();
-            })
-          }
-
-          Button({ type: ButtonType.Normal, stateEffect: true }) {
-            Image($r('app.media.ic_download'))
-              .width(18)
-              .height(18)
-              .fillColor(this.palette.textSecondary)
-          }
-          .width(34)
-          .height(34)
-          .borderRadius(8)
-          .backgroundColor(Color.Transparent)
-          .onClick(() => {
-            this.onDownload(this.transfer);
-          })
-        }
-      }
+      this.Actions()
     }
     .width('100%')
-    .padding(12)
+    .padding({ left: this.compact ? 10 : 14, right: this.compact ? 8 : 12, top: 16, bottom: 16 })
     .backgroundColor(this.selected ? this.palette.accentSoft : this.palette.bgSurface)
-    .borderRadius(12)
+    .borderRadius(18)
     .border({
-      width: this.selected ? 1 : 0,
-      color: this.selected ? this.palette.accent : Color.Transparent,
+      width: 1,
+      color: this.selected ? this.palette.action : Color.Transparent,
     })
-    .alignItems(this.getFirstItem()?.type === 'text' ? VerticalAlign.Top : VerticalAlign.Center)
-    .onClick(() => {
-      this.onSelect(this.transfer);
-    })
+    .alignItems(this.isText() ? VerticalAlign.Top : VerticalAlign.Center)
+    .onClick(() => this.onSelect(this.transfer))
   }
 }

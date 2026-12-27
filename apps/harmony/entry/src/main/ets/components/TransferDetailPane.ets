@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { TransferItem, TransferSession } from '../model/Types';
-import { formatSize, formatTransferRelativeTime, isImageMimeType } from '../model/Formatters';
+import { formatSize, formatRelativeTime, isImageMimeType } from '../model/Formatters';
 import { ThemePalette } from '../theme/ThemeTokens';
 import { AppStore } from '../services/AppStore';
 import { copyTextToClipboard, shareLocalFile, shareTextOrLink } from '../services/PlatformService';
@@ -236,8 +236,8 @@ export struct TransferDetailPane {
           Column({ space: 2 }) {
             Text(
               this.getFirstItem()!.type === 'text'
-                ? (this.getFirstItem()!.content || 'Text').slice(0, 60)
-                : this.getFirstItem()!.name || this.transfer.originalFileName || 'File'
+                ? (this.getFirstItem()!.content || '文本').slice(0, 60)
+                : this.getFirstItem()!.name || this.transfer.originalFileName || '文件'
             )
               .fontSize(16)
               .fontWeight(FontWeight.Medium)
@@ -245,7 +245,7 @@ export struct TransferDetailPane {
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
             Text(
-              `${this.getFirstItem()!.type === 'text' ? 'Text' : formatSize(this.getFirstItem()!.size || this.transfer.totalSize)} · ${formatTransferRelativeTime(this.transfer.createdAt)}`
+              `${this.getFirstItem()!.type === 'text' ? '文本' : formatSize(this.getFirstItem()!.size || this.transfer.totalSize)} · ${formatRelativeTime(this.transfer.createdAt)}`
             )
               .fontSize(12)
               .fontColor(this.palette.textSecondary)
@@ -307,7 +307,7 @@ export struct TransferDetailPane {
                     .width(48)
                     .height(48)
                     .fillColor(this.palette.textSecondary)
-                  Text(this.getFirstItem()!.name || 'Image')
+                  Text(this.getFirstItem()!.name || '图片')
                     .fontSize(15)
                     .fontWeight(FontWeight.Medium)
                     .fontColor(this.palette.textPrimary)
@@ -332,7 +332,7 @@ export struct TransferDetailPane {
                 .borderRadius(16)
                 .backgroundColor(this.palette.accentSoft)
 
-                Text(this.getFirstItem()!.name || this.transfer.originalFileName || 'File')
+                Text(this.getFirstItem()!.name || this.transfer.originalFileName || '文件')
                   .fontSize(16)
                   .fontWeight(FontWeight.Medium)
                   .fontColor(this.palette.textPrimary)

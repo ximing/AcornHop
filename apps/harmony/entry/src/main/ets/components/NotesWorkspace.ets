@@ -1,6 +1,8 @@
+import { url } from '@kit.ArkTS';
+import { EDITOR_BRIDGE_NAME, editorPermission, NoteEditorBridge } from '../model/note-editor-bridge';
 import { webview } from '@kit.ArkWeb';
 import { AuthUser, NoteListItem, NoteSearchHit } from '../model/Types';
-import { buildNoteEmbedUrl, formatNoteRelativeTime } from '../model/Formatters';
+import { buildNoteEmbedUrl, formatRelativeTime } from '../model/Formatters';
 import { ThemePalette } from '../theme/ThemeTokens';
 import { AppStore } from '../services/AppStore';
 
@@ -16,6 +18,7 @@ export struct NotesWorkspace {
   @Prop serverUrl: string = '';
   @Prop @Watch('onAuthTokenChanged') accessToken: string = '';
   @Prop user: AuthUser | null = null;
+  @Prop isDark: boolean = false;
   @Prop showSplit: boolean = false;
   @Prop listPaneWidth: number = 320;
   @Prop hingeGap: number = 1;
@@ -26,13 +29,47 @@ export struct NotesWorkspace {
   @State activeMatchStart: number = -1;
   @State activeMatchEnd: number = -1;
   @State webLoading: boolean = false;
-  @State loadedEmbedUrl: string = '';
+  @State webError: boolean = false;
+  private loadedEmbedUrl: string = '';
 
   onBack: () => void = () => {};
+  onCloseNote: () => void = () => {};
 
   private store: AppStore = AppStore.getInstance();
   private webController: webview.WebviewController = new webview.WebviewController();
   private webAttached: boolean = false;
+  private bridge: NoteEditorBridge = new NoteEditorBridge(() => {
+    if (this.webAttached && this.activeNoteId.length > 0) {
+      this.onCloseNote();
+    }
+  });
+
+  private editorPermission(): string {
+    try {
+      const server = url.URL.parseURL(this.serverUrl);
+      return editorPermission({
+        scheme: server.protocol.replace(':', ''),
+        host: server.hostname,
+        port: server.port,
+        path: server.pathname,
+      });
+    } catch {
+      // Never fall back to an unrestricted proxy for an invalid server address.
+      return editorPermission({ scheme: 'https', host: 'invalid.invalid', port: '', path: '' });
+    }
+  }
+
+  private detachEditor(): void {
+    this.webAttached = false;
+    this.loadedEmbedUrl = '';
+    this.webLoading = false;
+    this.webError = false;
+    try {
+      this.webController.deleteJavaScriptRegister(EDITOR_BRIDGE_NAME);
+    } catch {
+      // ArkWeb may have already released the controller on a layout change.
+    }
+  }
 
   aboutToAppear(): void {
     void this.store.loadNotes();
@@ -65,11 +102,13 @@ export struct NotesWorkspace {
       displayName,
       this.activeQuery.length > 0 ? this.activeQuery : undefined,
       this.activeMatchStart >= 0 ? this.activeMatchStart : undefined,
-      this.activeMatchEnd >= 0 ? this.activeMatchEnd : undefined
+      this.activeMatchEnd >= 0 ? this.activeMatchEnd : undefined,
+      this.isDark ? 'dark' : 'light'
     );
   }
 
   private openNote(noteId: string, query: string = '', start: number = -1, end: number = -1): void {
+    this.webError = false;
     this.activeNoteId = noteId;
     this.activeQuery = query;
     this.activeMatchStart = start;
@@ -118,7 +157,7 @@ export struct NotesWorkspace {
     .width(72)
     .height('100%')
     .backgroundColor(this.palette.danger)
-    .borderRadius({ topRight: 10, bottomRight: 10 })
+    .borderRadius({ topRight: 16, bottomRight: 16 })
     .onClick(() => {
       void this.handleDeleteNote(id);
     })
@@ -127,60 +166,54 @@ export struct NotesWorkspace {
   @Builder
   private NotesListPane() {
     Column() {
-      // Header
-      Row({ space: 8 }) {
+      Row({ space: 10 }) {
         if (this.showBackButton) {
-          Button({ type: ButtonType.Normal, stateEffect: true }) {
-            Image($r('app.media.ic_back'))
-              .width(22)
-              .height(22)
-              .fillColor(this.palette.textPrimary)
+          Button({ type: ButtonType.Circle, stateEffect: true }) {
+            SymbolGlyph($r('sys.symbol.chevron_left'))
+              .fontSize(22)
+              .fontColor([this.palette.textPrimary])
           }
-          .width(38)
-          .height(38)
-          .borderRadius(8)
-          .backgroundColor(Color.Transparent)
-          .onClick(() => {
-            this.onBack();
-          })
+          .width(40)
+          .height(40)
+          .backgroundColor(this.palette.bgSurface)
+          .accessibilityText('返回文件传输')
+          .onClick(() => this.onBack())
         }
 
         Text('笔记')
-          .fontSize(17)
-          .fontWeight(FontWeight.Medium)
+          .fontSize(24)
+          .fontWeight(FontWeight.Bold)
           .fontColor(this.palette.textPrimary)
           .layoutWeight(1)
 
-        Button({ type: ButtonType.Normal, stateEffect: true }) {
-          Image($r('app.media.ic_add'))
-            .width(22)
-            .height(22)
-            .fillColor(this.palette.textPrimary)
+        Button({ type: ButtonType.Circle, stateEffect: true }) {
+          SymbolGlyph($r('sys.symbol.plus'))
+            .fontSize(22)
+            .fontColor([this.palette.action])
         }
-        .width(38)
-        .height(38)
-        .borderRadius(8)
-        .backgroundColor(Color.Transparent)
+        .width(40)
+        .height(40)
+        .backgroundColor(this.palette.bgSurface)
+        .accessibilityText('新建笔记')
         .onClick(() => {
           void this.handleCreateNote();
         })
       }
       .width('100%')
-      .height(54)
-      .padding({ left: 12, right: 12 })
-      .backgroundColor(this.palette.bgSurface)
-      .border({ width: { bottom: 1 }, color: this.palette.borderSubtle })
+      .height(64)
+      .padding({ left: 16, right: 16 })
 
-      // Search input
-      TextInput({ text: this.searchQuery, placeholder: '搜索笔记' })
-        .height(40)
-        .fontSize(14)
+      Search({ value: this.searchQuery, placeholder: '搜索笔记' })
+        .height(44)
+        .textFont({ size: 16 })
+        .placeholderFont({ size: 16 })
         .fontColor(this.palette.textPrimary)
-        .placeholderColor(this.palette.textMuted)
+        .placeholderColor(this.palette.secondaryLabel)
+        .searchIcon({ size: 20, color: this.palette.secondaryLabel })
+        .caretStyle({ color: this.palette.action })
         .backgroundColor(this.palette.bgSurface)
-        .borderRadius(10)
-        .padding({ left: 14, right: 14 })
-        .margin({ left: 16, right: 16, top: 12, bottom: 8 })
+        .borderRadius(22)
+        .margin({ left: 16, right: 16, bottom: 12 })
         .onChange((val: string) => {
           this.store.setNoteSearchQuery(val);
         })
@@ -191,7 +224,7 @@ export struct NotesWorkspace {
           Column() {
             Text(this.searchError)
               .fontSize(14)
-              .fontColor(this.palette.textMuted)
+              .fontColor(this.palette.secondaryLabel)
           }
           .layoutWeight(1)
           .width('100%')
@@ -201,7 +234,7 @@ export struct NotesWorkspace {
           Column() {
             Text('搜索中…')
               .fontSize(14)
-              .fontColor(this.palette.textMuted)
+              .fontColor(this.palette.secondaryLabel)
           }
           .layoutWeight(1)
           .width('100%')
@@ -211,7 +244,7 @@ export struct NotesWorkspace {
           Column() {
             Text('没有匹配的笔记')
               .fontSize(14)
-              .fontColor(this.palette.textMuted)
+              .fontColor(this.palette.secondaryLabel)
           }
           .layoutWeight(1)
           .width('100%')
@@ -233,7 +266,7 @@ export struct NotesWorkspace {
                     if (hit.matches.length > 0) {
                       Text(hit.matches[0].snippet)
                         .fontSize(12)
-                        .fontColor(this.palette.textMuted)
+                        .fontColor(this.palette.secondaryLabel)
                         .maxLines(2)
                         .textOverflow({ overflow: TextOverflow.Ellipsis })
                     }
@@ -244,7 +277,7 @@ export struct NotesWorkspace {
                   .backgroundColor(
                     this.activeNoteId === hit.id ? this.palette.accentSoft : this.palette.bgSurface
                   )
-                  .borderRadius(10)
+                  .borderRadius(16)
                   .onClick(() => {
                     const m = hit.matches.length > 0 ? hit.matches[0] : undefined;
                     this.openNote(
@@ -256,7 +289,7 @@ export struct NotesWorkspace {
                   })
                 }
               },
-              (hit: NoteSearchHit) => `${hit.id}_${hit.matches.length}`
+              (hit: NoteSearchHit) => `${hit.id}_${hit.title}_${hit.matches[0]?.snippet || ''}`
             )
           }
           .layoutWeight(1)
@@ -278,7 +311,7 @@ export struct NotesWorkspace {
           Image($r('app.media.ic_note'))
             .width(44)
             .height(44)
-            .fillColor(this.palette.textMuted)
+            .fillColor(this.palette.secondaryLabel)
           Text('还没有笔记')
             .fontSize(14)
             .fontColor(this.palette.textSecondary)
@@ -313,16 +346,16 @@ export struct NotesWorkspace {
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
                     .layoutWeight(1)
                     .margin({ right: 12 })
-                  Text(formatNoteRelativeTime(note.updatedAt))
+                  Text(formatRelativeTime(note.updatedAt))
                     .fontSize(12)
-                    .fontColor(this.palette.textMuted)
+                    .fontColor(this.palette.secondaryLabel)
                 }
                 .width('100%')
                 .padding({ left: 16, right: 16, top: 14, bottom: 14 })
                 .backgroundColor(
                   this.activeNoteId === note.id ? this.palette.accentSoft : this.palette.bgSurface
                 )
-                .borderRadius(10)
+                .borderRadius(16)
                 .border({
                   width: this.activeNoteId === note.id ? 1 : 0,
                   color: this.activeNoteId === note.id ? this.palette.accent : Color.Transparent,
@@ -359,7 +392,7 @@ export struct NotesWorkspace {
         Image($r('app.media.ic_note'))
           .width(42)
           .height(42)
-          .fillColor(this.palette.textMuted)
+          .fillColor(this.palette.secondaryLabel)
         Text('选择一篇笔记开始协同编辑')
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
@@ -382,69 +415,22 @@ export struct NotesWorkspace {
       .alignItems(HorizontalAlign.Center)
       .backgroundColor(this.palette.bgPrimary)
     } else {
-      Column() {
-        Row({ space: 8 }) {
-          if (!this.showSplit) {
-            Button({ type: ButtonType.Normal, stateEffect: true }) {
-              Image($r('app.media.ic_back'))
-                .width(22)
-                .height(22)
-                .fillColor(this.palette.textPrimary)
-            }
-            .width(38)
-            .height(38)
-            .borderRadius(8)
-            .backgroundColor(Color.Transparent)
-            .onClick(() => {
-              this.activeNoteId = '';
-              this.loadedEmbedUrl = '';
-              void this.store.loadNotes();
-            })
-          }
-
-          Text('编辑中')
-            .fontSize(14)
-            .fontColor(this.palette.textSecondary)
-            .layoutWeight(1)
-
-          if (this.webLoading) {
-            LoadingProgress()
-              .width(18)
-              .height(18)
-              .color(this.palette.accent)
-          }
-
-          Button({ type: ButtonType.Normal, stateEffect: true }) {
-            Image($r('app.media.ic_refresh'))
-              .width(18)
-              .height(18)
-              .fillColor(this.palette.textSecondary)
-          }
-          .width(34)
-          .height(34)
-          .borderRadius(8)
-          .backgroundColor(Color.Transparent)
-          .onClick(() => {
-            try {
-              this.webController.refresh();
-            } catch {
-              // ignore
-            }
-          })
-        }
-        .width('100%')
-        .height(48)
-        .padding({ left: 12, right: 12 })
-        .backgroundColor(this.palette.bgSurface)
-        .border({ width: { bottom: 1 }, color: this.palette.borderSubtle })
-
+      // The embedded toolbar owns back, title, collaboration, save state and sharing.
+      Stack() {
         Web({ src: this.computeEmbedUrl(), controller: this.webController })
           .javaScriptAccess(true)
           .domStorageAccess(true)
           .databaseAccess(true)
           .mixedMode(MixedMode.Compatible)
-          .layoutWeight(1)
+          .javaScriptProxy({
+            object: this.bridge,
+            name: EDITOR_BRIDGE_NAME,
+            methodList: ['postMessage'],
+            controller: this.webController,
+            permission: this.editorPermission(),
+          })
           .width('100%')
+          .height('100%')
           .onControllerAttached(() => {
             this.webAttached = true;
             this.loadedEmbedUrl = this.computeEmbedUrl();
@@ -455,8 +441,55 @@ export struct NotesWorkspace {
           .onPageEnd(() => {
             this.webLoading = false;
           })
+          .onErrorReceive((event) => {
+            if (event?.request.isMainFrame()) {
+              this.webError = true;
+            }
+          })
+          .onHttpErrorReceive((event) => {
+            if (event?.request.isMainFrame()) {
+              this.webError = true;
+            }
+          })
+          .onDisAppear(() => this.detachEditor())
+
+        if (this.webError) {
+          Column({ space: 16 }) {
+            Text('笔记加载失败')
+              .fontSize(16)
+              .fontColor(this.palette.textPrimary)
+            Row({ space: 12 }) {
+              Button('返回列表')
+                .fontColor(this.palette.action)
+                .backgroundColor(this.palette.bgSurface)
+                .onClick(() => this.onCloseNote())
+              Button('重试')
+                .fontColor(this.palette.onAction)
+                .backgroundColor(this.palette.action)
+                .onClick(() => {
+                  this.webError = false;
+                  try {
+                    this.webController.refresh();
+                  } catch {
+                    this.webError = true;
+                  }
+                })
+            }
+          }
+          .justifyContent(FlexAlign.Center)
+          .width('100%')
+          .height('100%')
+          .backgroundColor(this.palette.bgPrimary)
+        } else if (this.webLoading) {
+          LoadingProgress()
+            .width(32)
+            .height(32)
+            .color(this.palette.action)
+            .hitTestBehavior(HitTestMode.None)
+        }
       }
-      .layoutWeight(1)
+      .width(this.showSplit ? 'auto' : '100%')
+      .layoutWeight(this.showSplit ? 1 : 0)
       .height('100%')
       .backgroundColor(this.palette.bgPrimary)
     }

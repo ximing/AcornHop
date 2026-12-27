@@ -9,10 +9,8 @@ interface NavEntry {
 }
 
 const NAV_ENTRIES: NavEntry[] = [
-  { section: 'transfers', label: '传输', icon: $r('app.media.ic_transfer') },
-  { section: 'notes', label: '笔记', icon: $r('app.media.ic_note') },
-  { section: 'downloads', label: '下载', icon: $r('app.media.ic_download') },
-  { section: 'search', label: '搜索', icon: $r('app.media.ic_search') },
+  { section: 'transfers', label: '文件传输', icon: $r('sys.symbol.arrow_left_arrow_right') },
+  { section: 'notes', label: '笔记', icon: $r('sys.symbol.notepad') },
 ];
 
 @Component
@@ -90,24 +88,19 @@ export struct NavigationShell {
             NAV_ENTRIES,
             (item: NavEntry) => {
               Column({ space: 3 }) {
-                Image(item.icon)
-                  .width(21)
-                  .height(21)
-                  .fillColor(
-                    this.activeSection === item.section
-                      ? this.palette.accent
-                      : this.palette.textSecondary
-                  )
-                Text(item.label)
-                  .fontSize(10)
+                SymbolGlyph(item.icon)
+                  .fontSize(22)
+                  .fontColor([this.activeSection === item.section ? this.palette.action : this.palette.textSecondary])
+                Text(item.section === 'transfers' ? '传输' : item.label)
+                  .fontSize(12)
                   .fontColor(
                     this.activeSection === item.section
-                      ? this.palette.accent
+                      ? this.palette.action
                       : this.palette.textSecondary
                   )
               }
               .width(52)
-              .height(50)
+              .height(58)
               .borderRadius(12)
               .justifyContent(FlexAlign.Center)
               .backgroundColor(
@@ -139,18 +132,14 @@ export struct NavigationShell {
           })
 
           Button({ type: ButtonType.Normal, stateEffect: true }) {
-            Image($r('app.media.ic_settings'))
-              .width(20)
-              .height(20)
-              .fillColor(
-                this.activeSection === 'settings'
-                  ? this.palette.accent
-                  : this.palette.textSecondary
-              )
+            SymbolGlyph($r('sys.symbol.gearshape'))
+              .fontSize(22)
+              .fontColor([this.activeSection === 'settings' ? this.palette.action : this.palette.textSecondary])
           }
           .width(44)
           .height(44)
           .borderRadius(10)
+          .accessibilityText('设置')
           .backgroundColor(
             this.activeSection === 'settings' ? this.palette.accentSoft : Color.Transparent
           )
@@ -219,14 +208,9 @@ export struct NavigationShell {
             NAV_ENTRIES,
             (item: NavEntry) => {
               Row({ space: 12 }) {
-                Image(item.icon)
-                  .width(20)
-                  .height(20)
-                  .fillColor(
-                    this.activeSection === item.section
-                      ? this.palette.accent
-                      : this.palette.textPrimary
-                  )
+                SymbolGlyph(item.icon)
+                  .fontSize(22)
+                  .fontColor([this.activeSection === item.section ? this.palette.action : this.palette.textPrimary])
                 Text(item.label)
                   .fontSize(15)
                   .fontWeight(
@@ -234,7 +218,7 @@ export struct NavigationShell {
                   )
                   .fontColor(
                     this.activeSection === item.section
-                      ? this.palette.accent
+                      ? this.palette.action
                       : this.palette.textPrimary
                   )
               }
@@ -258,7 +242,7 @@ export struct NavigationShell {
 
         Blank()
 
-        // Bottom actions (exact parity with RN Drawer)
+        // Account actions
         Column({ space: 4 }) {
           Row({ space: 12 }) {
             Image(this.isDark ? $r('app.media.ic_sun') : $r('app.media.ic_moon'))
@@ -279,19 +263,14 @@ export struct NavigationShell {
           })
 
           Row({ space: 12 }) {
-            Image($r('app.media.ic_settings'))
-              .width(20)
-              .height(20)
-              .fillColor(
-                this.activeSection === 'settings'
-                  ? this.palette.accent
-                  : this.palette.textPrimary
-              )
+            SymbolGlyph($r('sys.symbol.gearshape'))
+              .fontSize(22)
+              .fontColor([this.activeSection === 'settings' ? this.palette.action : this.palette.textPrimary])
             Text('设置')
               .fontSize(15)
               .fontColor(
                 this.activeSection === 'settings'
-                  ? this.palette.accent
+                  ? this.palette.action
                   : this.palette.textPrimary
               )
           }

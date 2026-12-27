@@ -21,7 +21,6 @@ import { TransferFeedPane } from '../components/TransferFeedPane';
 import { TransferDetailPane } from '../components/TransferDetailPane';
 import { NotesWorkspace } from '../components/NotesWorkspace';
 import { DownloadsView } from '../components/DownloadsView';
-import { SearchTransfersView } from '../components/SearchTransfersView';
 import { SettingsView } from '../components/SettingsView';
 
 @Entry
@@ -80,7 +79,7 @@ struct Index {
   @State modalPreviewOpen: boolean = false;
   @State qrModalUrl: string = '';
   @State draftText: string = '';
-  @State transferSearchQuery: string = '';
+  @State downloadsOpen: boolean = false;
   @State activeNoteId: string = '';
 
   private store: AppStore = AppStore.getInstance();
@@ -115,17 +114,34 @@ struct Index {
       this.drawerOpen = false;
       return true;
     }
-    const layout = this.getLayout();
-    if (!layout.showSplitDetail && this.activeSection === 'notes' && this.activeNoteId.length > 0) {
-      this.activeNoteId = '';
-      void this.store.loadNotes();
+    if (this.downloadsOpen) {
+      this.downloadsOpen = false;
       return true;
     }
-    if (!layout.showSplitDetail && this.activeSection !== 'transfers') {
-      this.activeSection = 'transfers';
+    if (this.activeSection === 'notes' && this.activeNoteId.length > 0) {
+      this.closeNote();
+      return true;
+    }
+    if (this.activeSection === 'notes' && this.noteSearchQuery.length > 0) {
+      this.store.setNoteSearchQuery('');
+      return true;
+    }
+    if (!this.getLayout().showSplitDetail && this.activeSection !== 'transfers') {
+      this.selectSection('transfers');
       return true;
     }
     return false;
+  }
+
+  private closeNote(): void {
+    this.activeNoteId = '';
+    void this.store.loadNotes();
+  }
+
+  private selectSection(section: AppSection): void {
+    this.drawerOpen = false;
+    this.downloadsOpen = false;
+    this.activeSection = section;
   }
 
   private syncFromStore(): void {
@@ -213,7 +229,7 @@ struct Index {
   private handleDownloadTransfer(transfer: TransferSession): void {
     this.store.startDownload(transfer);
     this.modalPreviewOpen = false;
-    this.activeSection = 'downloads';
+    this.downloadsOpen = true;
   }
 
   private async handleDeleteTransfer(transfer: TransferSession): Promise<void> {
@@ -235,7 +251,7 @@ struct Index {
       return;
     }
     this.store.setPendingShare(null);
-    this.activeSection = 'transfers';
+    this.selectSection('transfers');
     try {
       if (share.text && share.text.trim().length > 0) {
         await this.store.sendText(share.text.trim());
@@ -268,18 +284,12 @@ struct Index {
         hingeGap: this.getLayout().hingeGap,
         showBackButton: !this.getLayout().showSidebar && !this.getLayout().showRail,
         activeNoteId: $activeNoteId,
-        onBack: () => {
-          this.activeSection = 'transfers';
+        isDark: this.isDarkMode(),
+        onCloseNote: () => {
+          this.closeNote();
         },
-      })
-    } else if (this.activeSection === 'downloads') {
-      DownloadsView({
-        palette: this.getPalette(),
-        downloads: this.downloads,
-        showBackButton: !this.getLayout().showSidebar && !this.getLayout().showRail,
-        constrainWidth: this.getLayout().showSplitDetail,
         onBack: () => {
-          this.activeSection = 'transfers';
+          this.selectSection('transfers');
         },
       })
     } else if (this.activeSection === 'settings') {
@@ -293,182 +303,112 @@ struct Index {
         showBackButton: !this.getLayout().showSidebar && !this.getLayout().showRail,
         constrainWidth: this.getLayout().showSplitDetail,
         onBack: () => {
-          this.activeSection = 'transfers';
+          this.selectSection('transfers');
         },
       })
-    } else if (this.activeSection === 'search') {
-      if (this.getLayout().showSplitDetail) {
-        Row() {
-          Column() {
-            SearchTransfersView({
-              palette: this.getPalette(),
-              transfers: this.transfers,
-              selectedTransferId: this.selectedTransfer?.id || '',
-              showBackButton: false,
-              searchQuery: $transferSearchQuery,
-              onSelectTransfer: (t: TransferSession) => {
-                this.handleSelectTransfer(t);
-              },
-              onDownloadTransfer: (t: TransferSession) => {
-                this.handleDownloadTransfer(t);
-              },
-            })
-          }
-          .width(this.getLayout().primaryWidth)
-          .height('100%')
-
-          Row()
-            .width(this.getLayout().hingeGap)
-            .height('100%')
-            .backgroundColor(
-              this.getLayout().hingeGap > 4
-                ? this.getPalette().bgPrimary
-                : this.getPalette().borderSubtle
-            )
-
-          Column() {
-            TransferDetailPane({
-              transfer: this.selectedTransfer,
-              palette: this.getPalette(),
-              isModal: false,
-              socketConnected: this.socketConnected,
-              serverUrl: this.serverUrl,
-              onDownload: (t: TransferSession) => {
-                this.handleDownloadTransfer(t);
-              },
-              onDelete: (t: TransferSession) => {
-                void this.handleDeleteTransfer(t);
-              },
-              onShowQr: (url: string) => {
-                this.qrModalUrl = url;
-              },
-            })
-          }
-          .layoutWeight(1)
-          .height('100%')
-        }
-        .width('100%')
-        .height('100%')
-      } else {
-        SearchTransfersView({
-          palette: this.getPalette(),
-          transfers: this.transfers,
-          selectedTransferId: this.selectedTransfer?.id || '',
-          showBackButton: true,
-          searchQuery: $transferSearchQuery,
-          onBack: () => {
-            this.transferSearchQuery = '';
-            this.activeSection = 'transfers';
-          },
-          onSelectTransfer: (t: TransferSession) => {
-            this.handleSelectTransfer(t);
-          },
-          onDownloadTransfer: (t: TransferSession) => {
-            this.handleDownloadTransfer(t);
-          },
-        })
-      }
     } else {
-      // Transfers section
-      if (this.getLayout().showSplitDetail) {
-        Row() {
-          Column() {
-            TransferFeedPane({
-              palette: this.getPalette(),
-              transfers: this.transfers,
-              filter: this.filter,
-              loading: this.loadingTransfers,
-              refreshing: this.refreshingTransfers,
-              loadingOlder: this.loadingOlderTransfers,
-              hasMore: this.hasMoreTransfers,
-              uploadProgress: this.uploadProgress,
-              socketConnected: this.socketConnected,
-              selectedTransferId: this.selectedTransfer?.id || '',
-              showMobileHeader: false,
-              isTabletop: false,
-              tabletopTopHeight: 0,
-              tabletopHingeGap: 0,
-              draftText: $draftText,
-              onOpenDrawer: () => {
-                this.drawerOpen = true;
-              },
-              onOpenSearch: () => {
-                this.activeSection = 'search';
-              },
-              onSelectTransfer: (t: TransferSession) => {
-                this.handleSelectTransfer(t);
-              },
-              onDownloadTransfer: (t: TransferSession) => {
-                this.handleDownloadTransfer(t);
-              },
-            })
-          }
-          .width(this.getLayout().primaryWidth)
-          .height('100%')
-
-          Row()
-            .width(this.getLayout().hingeGap)
-            .height('100%')
-            .backgroundColor(
-              this.getLayout().hingeGap > 4
-                ? this.getPalette().bgPrimary
-                : this.getPalette().borderSubtle
-            )
-
-          Column() {
-            TransferDetailPane({
-              transfer: this.selectedTransfer,
-              palette: this.getPalette(),
-              isModal: false,
-              socketConnected: this.socketConnected,
-              serverUrl: this.serverUrl,
-              onDownload: (t: TransferSession) => {
-                this.handleDownloadTransfer(t);
-              },
-              onDelete: (t: TransferSession) => {
-                void this.handleDeleteTransfer(t);
-              },
-              onShowQr: (url: string) => {
-                this.qrModalUrl = url;
-              },
-            })
-          }
-          .layoutWeight(1)
-          .height('100%')
+      Stack() {
+        // Keep the list mounted so returning from downloads restores the scroll position.
+        Column() {
+          this.TransfersWorkspace()
         }
         .width('100%')
         .height('100%')
-      } else {
-        TransferFeedPane({
-          palette: this.getPalette(),
-          transfers: this.transfers,
-          filter: this.filter,
-          loading: this.loadingTransfers,
-          refreshing: this.refreshingTransfers,
-          loadingOlder: this.loadingOlderTransfers,
-          hasMore: this.hasMoreTransfers,
-          uploadProgress: this.uploadProgress,
-          socketConnected: this.socketConnected,
-          selectedTransferId: '',
-          showMobileHeader: true,
-          isTabletop: this.getLayout().posture === 'tabletop',
-          tabletopTopHeight: this.getLayout().topPaneHeight,
-          tabletopHingeGap: this.getLayout().horizontalHingeGap,
-          draftText: $draftText,
-          onOpenDrawer: () => {
-            this.drawerOpen = true;
-          },
-          onOpenSearch: () => {
-            this.activeSection = 'search';
-          },
-          onSelectTransfer: (t: TransferSession) => {
-            this.handleSelectTransfer(t);
-          },
-          onDownloadTransfer: (t: TransferSession) => {
-            this.handleDownloadTransfer(t);
-          },
-        })
+        .visibility(this.downloadsOpen ? Visibility.Hidden : Visibility.Visible)
+        if (this.downloadsOpen) {
+          DownloadsView({
+            palette: this.getPalette(),
+            downloads: this.downloads,
+            constrainWidth: this.getLayout().showSplitDetail,
+            onBack: () => {
+              this.downloadsOpen = false;
+            },
+          })
+        }
       }
+      .width('100%')
+      .height('100%')
+    }
+  }
+
+  @Builder
+  private TransferFeed() {
+    TransferFeedPane({
+      palette: this.getPalette(),
+      transfers: this.transfers,
+      filter: this.filter,
+      loading: this.loadingTransfers,
+      refreshing: this.refreshingTransfers,
+      loadingOlder: this.loadingOlderTransfers,
+      hasMore: this.hasMoreTransfers,
+      uploadProgress: this.uploadProgress,
+      socketConnected: this.socketConnected,
+      selectedTransferId: this.getLayout().showSplitDetail ? this.selectedTransfer?.id || '' : '',
+      showMobileHeader: !this.getLayout().showSplitDetail,
+      compactCards: this.getLayout().primaryWidth < 340,
+      isTabletop: this.getLayout().posture === 'tabletop',
+      tabletopTopHeight: this.getLayout().topPaneHeight,
+      tabletopHingeGap: this.getLayout().horizontalHingeGap,
+      draftText: $draftText,
+      onOpenDrawer: () => {
+        this.drawerOpen = true;
+      },
+      onOpenDownloads: () => {
+        this.downloadsOpen = true;
+      },
+      onSelectTransfer: (t: TransferSession) => {
+        this.handleSelectTransfer(t);
+      },
+      onDownloadTransfer: (t: TransferSession) => {
+        this.handleDownloadTransfer(t);
+      },
+    })
+  }
+
+  @Builder
+  private TransfersWorkspace() {
+    if (this.getLayout().showSplitDetail) {
+      Row() {
+        Column() {
+          this.TransferFeed()
+        }
+        .width(this.getLayout().primaryWidth)
+        .height('100%')
+
+        Row()
+          .width(this.getLayout().hingeGap)
+          .height('100%')
+          .backgroundColor(
+            this.getLayout().hingeGap > 4
+              ? this.getPalette().bgPrimary
+              : this.getPalette().borderSubtle
+          )
+
+        Column() {
+          TransferDetailPane({
+            transfer: this.selectedTransfer,
+            palette: this.getPalette(),
+            isModal: false,
+            socketConnected: this.socketConnected,
+            serverUrl: this.serverUrl,
+            onDownload: (t: TransferSession) => {
+              this.handleDownloadTransfer(t);
+            },
+            onDelete: (t: TransferSession) => {
+              void this.handleDeleteTransfer(t);
+            },
+            onShowQr: (url: string) => {
+              this.qrModalUrl = url;
+            },
+          })
+        }
+        .layoutWeight(1)
+        .height('100%')
+      }
+      .width('100%')
+      .height('100%')
+    } else {
+      this.TransferFeed()
     }
   }
 
@@ -509,10 +449,7 @@ struct Index {
               insetTop: 0,
               insetBottom: 0,
               onSelectSection: (section: AppSection) => {
-                this.activeSection = section;
-                if (section === 'notes') {
-                  void this.store.loadNotes();
-                }
+                this.selectSection(section);
               },
             })
           }
@@ -556,10 +493,7 @@ struct Index {
             insetTop: this.insetTop,
             insetBottom: this.insetBottom,
             onSelectSection: (section: AppSection) => {
-              this.activeSection = section;
-              if (section === 'notes') {
-                void this.store.loadNotes();
-              }
+              this.selectSection(section);
             },
             onCloseDrawer: () => {
               this.drawerOpen = false;

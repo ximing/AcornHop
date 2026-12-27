@@ -52,6 +52,7 @@ function loadEtsModule(relPath) {
 
 const viewport = loadEtsModule('model/Viewport.ets');
 const formatters = loadEtsModule('model/Formatters.ets');
+const editor = loadEtsModule('model/note-editor-bridge.ets');
 const qrParser = loadEtsModule('model/QrParser.ets');
 const socketProtocol = loadEtsModule('model/SocketProtocol.ets');
 const themeTokens = loadEtsModule('theme/ThemeTokens.ets');
@@ -176,6 +177,59 @@ test('Formatters: URL normalization, embed URL, UTF-8 byte length, and transfer 
   assert.equal(formatters.filterTransfers(transfers, 'all', '', 'today', nowMs).length, 1);
   assert.equal(formatters.filterTransfers(transfers, 'all', '', 'week', nowMs).length, 1);
   assert.equal(formatters.filterTransfers(transfers, 'all', '', 'month', nowMs).length, 2);
+});
+
+test('Note editor: only back from the embedded toolbar closes the native detail', () => {
+  let backs = 0;
+  const bridge = new editor.NoteEditorBridge(() => {
+    backs += 1;
+  });
+  assert.equal(editor.EDITOR_BRIDGE_NAME, 'ReactNativeWebView');
+  for (const message of ['malformed', 'null', '{"type":"ready"}', '{"type":"other"}']) {
+    bridge.postMessage(message);
+  }
+  assert.equal(backs, 0);
+  bridge.postMessage(JSON.stringify({ type: 'back' }));
+  assert.equal(backs, 1);
+
+  const rule = { scheme: 'https', host: 'example.org', port: '8443', path: '/zen' };
+  assert.deepEqual(JSON.parse(editor.editorPermission(rule)), {
+    javascriptProxyPermission: { urlPermissionList: [rule] },
+  });
+});
+
+test('Note editor: theme and full-text match survive the jump from search', () => {
+  const path = formatters.buildNoteEmbedUrl(
+    'https://example.org/zen/', 'a/b', 'sample', 'u1', 'Test', ' 文本 & 照片 ', 0, 7, 'dark'
+  );
+  const [route, query] = path.split('?');
+  assert.equal(route, 'https://example.org/zen/#/notes/embed/a%2Fb');
+  const params = new URLSearchParams(query);
+  assert.equal(params.get('theme'), 'dark');
+  assert.equal(params.get('q'), '文本 & 照片');
+  assert.equal(params.get('start'), '0');
+  assert.equal(params.get('end'), '7');
+});
+
+test('Transfers: history pagination and other filters do not count as newly received files', () => {
+  const file = (id) => ({ id, items: [{ type: 'file' }] });
+  const text = { id: 't', items: [{ type: 'text' }] };
+  const history = [file('older'), file('last'), text];
+  const files = (rows) => formatters.filterTransfers(rows, 'file', '');
+  assert.equal(formatters.countNewTransfers(files(history), ''), 0);
+  assert.equal(formatters.countNewTransfers(files(history), 'last'), 0);
+  assert.equal(formatters.countNewTransfers(files(history), 'deleted'), 0);
+  const appended = [...history, file('next'), file('newest')];
+  assert.equal(formatters.countNewTransfers(files(appended), 'last'), 2);
+  assert.equal(formatters.countNewTransfers([], 'last'), 0);
+});
+
+test('Relative time: same Chinese units in the list and preview', () => {
+  const now = 1_750_000_000;
+  assert.equal(formatters.formatRelativeTime(now, now * 1000), '刚刚');
+  assert.equal(formatters.formatRelativeTime(now - 60, now * 1000), '1分钟前');
+  assert.equal(formatters.formatRelativeTime(now - 7200, now * 1000), '2小时前');
+  assert.equal(formatters.formatRelativeTime(now - 86400, now * 1000), '1天前');
 });
 
 test('SocketProtocol: Engine.IO v4 and Socket.IO v4 encoding and decoding', () => {

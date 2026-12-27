@@ -13,7 +13,6 @@ import {
 export struct DownloadsView {
   @Prop palette: ThemePalette;
   @Prop downloads: DownloadProgress[] = [];
-  @Prop showBackButton: boolean = false;
   @Prop constrainWidth: boolean = false;
 
   onBack: () => void = () => {};
@@ -34,7 +33,7 @@ export struct DownloadsView {
     const first = item.transfer.items && item.transfer.items.length > 0
       ? item.transfer.items[0]
       : undefined;
-    return first?.name || item.transfer.originalFileName || 'Unknown';
+    return first?.name || item.transfer.originalFileName || '未命名文件';
   }
 
   private getMimeType(item: DownloadProgress): string | null {
@@ -93,29 +92,105 @@ export struct DownloadsView {
     }
   }
 
-  build() {
-    Column() {
-      // Header
-      Row({ space: 8 }) {
-        if (this.showBackButton) {
-          Button({ type: ButtonType.Normal, stateEffect: true }) {
-            Image($r('app.media.ic_back'))
-              .width(22)
-              .height(22)
-              .fillColor(this.palette.textPrimary)
-          }
-          .width(38)
-          .height(38)
-          .borderRadius(8)
-          .backgroundColor(Color.Transparent)
-          .onClick(() => {
-            this.onBack();
-          })
+  @Builder
+  private FileAction(label: string, action: () => void) {
+    Button(label, { type: ButtonType.Capsule, stateEffect: true })
+      .layoutWeight(1)
+      .height(36)
+      .fontSize(14)
+      .fontColor(this.palette.action)
+      .backgroundColor(this.palette.accentSoft)
+      .onClick(action)
+  }
+
+  @Builder
+  private DownloadRow(item: DownloadProgress) {
+    Column({ space: 12 }) {
+      Row({ space: 12 }) {
+        SymbolGlyph(item.status === 'completed' ? $r('sys.symbol.checkmark_circle_fill')
+          : item.status === 'failed' ? $r('sys.symbol.arrow_clockwise') : $r('sys.symbol.arrow_down_circle'))
+          .fontSize(26)
+          .fontColor([item.status === 'failed' ? this.palette.danger : this.palette.action])
+        Column({ space: 5 }) {
+          Text(this.getFileName(item))
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.palette.textPrimary)
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text(item.status === 'downloading' ? '下载中 · ' + item.progress + '%'
+            : item.status === 'completed' ? '下载完成 · ' + formatSize(item.transfer.totalSize) : '下载失败')
+            .fontSize(13)
+            .fontColor(this.palette.secondaryLabel)
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+
+        if (item.status === 'failed') {
+          Button('重试')
+            .height(36)
+            .fontSize(14)
+            .fontColor(this.palette.action)
+            .backgroundColor(this.palette.accentSoft)
+            .onClick(() => this.store.startDownload(item.transfer))
         }
 
+        Button({ type: ButtonType.Circle, stateEffect: true }) {
+          SymbolGlyph($r('sys.symbol.xmark'))
+            .fontSize(18)
+            .fontColor([this.palette.secondaryLabel])
+        }
+        .width(40)
+        .height(40)
+        .backgroundColor(Color.Transparent)
+        .accessibilityText('移除下载记录')
+        .onClick(() => this.store.removeDownload(item.sessionId))
+      }
+      .width('100%')
+
+      if (item.status === 'downloading') {
+        Progress({ value: item.progress, total: 100, type: ProgressType.Linear })
+          .width('100%')
+          .color(this.palette.action)
+          .backgroundColor(this.palette.bgElevated)
+      } else if (item.status === 'completed') {
+        Row({ space: 8 }) {
+          this.FileAction('预览', () => {
+            void this.handlePreview(item);
+          })
+          this.FileAction('另存为', () => {
+            void this.handleSaveToFiles(item);
+          })
+          this.FileAction('分享', () => {
+            void this.handleShare(item);
+          })
+        }
+        .width('100%')
+      }
+    }
+    .width('100%')
+    .padding(16)
+    .backgroundColor(this.palette.bgSurface)
+    .borderRadius(18)
+  }
+
+  build() {
+    Column() {
+      Row({ space: 8 }) {
+        Button({ type: ButtonType.Circle, stateEffect: true }) {
+          SymbolGlyph($r('sys.symbol.chevron_left'))
+            .fontSize(22)
+            .fontColor([this.palette.textPrimary])
+        }
+        .width(40)
+        .height(40)
+        .accessibilityText('返回文件传输')
+        .backgroundColor(this.palette.bgSurface)
+        .onClick(() => this.onBack())
+
         Text('下载')
-          .fontSize(17)
-          .fontWeight(FontWeight.Medium)
+          .fontSize(24)
+          .fontWeight(FontWeight.Bold)
           .fontColor(this.palette.textPrimary)
           .layoutWeight(1)
 
@@ -124,7 +199,7 @@ export struct DownloadsView {
             Text('清除已完成')
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
-              .fontColor(this.palette.accent)
+              .fontColor(this.palette.action)
           }
           .height(34)
           .padding({ left: 10, right: 10 })
@@ -136,20 +211,17 @@ export struct DownloadsView {
         }
       }
       .width('100%')
-      .height(54)
-      .padding({ left: 12, right: 12 })
-      .backgroundColor(this.palette.bgSurface)
-      .border({ width: { bottom: 1 }, color: this.palette.borderSubtle })
+      .height(64)
+      .padding({ left: 16, right: 16 })
 
       if (this.downloads.length === 0) {
         Column({ space: 14 }) {
-          Image($r('app.media.ic_download'))
-            .width(48)
-            .height(48)
-            .fillColor(this.palette.textMuted)
+          SymbolGlyph($r('sys.symbol.arrow_down_circle'))
+            .fontSize(52)
+            .fontColor([this.palette.action])
           Text('暂无下载记录')
-            .fontSize(15)
-            .fontColor(this.palette.textMuted)
+            .fontSize(16)
+            .fontColor(this.palette.secondaryLabel)
         }
         .layoutWeight(1)
         .width('100%')
@@ -162,130 +234,7 @@ export struct DownloadsView {
               this.downloads,
               (item: DownloadProgress) => {
                 ListItem() {
-                  Row({ space: 12 }) {
-                    Image(
-                      item.status === 'completed'
-                        ? $r('app.media.ic_check_circle')
-                        : item.status === 'failed'
-                          ? $r('app.media.ic_alert_circle')
-                          : $r('app.media.ic_download')
-                    )
-                      .width(24)
-                      .height(24)
-                      .fillColor(
-                        item.status === 'completed'
-                          ? this.palette.success
-                          : item.status === 'failed'
-                            ? this.palette.danger
-                            : this.palette.accent
-                      )
-
-                    Column({ space: 3 }) {
-                      Text(this.getFileName(item))
-                        .fontSize(14)
-                        .fontWeight(FontWeight.Medium)
-                        .fontColor(this.palette.textPrimary)
-                        .maxLines(1)
-                        .textOverflow({ overflow: TextOverflow.Ellipsis })
-
-                      Text(
-                        item.status === 'downloading'
-                          ? `下载中... ${item.progress}%`
-                          : item.status === 'completed'
-                            ? `下载完成 · ${formatSize(item.transfer.totalSize)}`
-                            : '下载失败'
-                      )
-                        .fontSize(12)
-                        .fontColor(this.palette.textSecondary)
-
-                      if (item.status === 'downloading') {
-                        Progress({ value: item.progress, total: 100, type: ProgressType.Linear })
-                          .width('100%')
-                          .height(3)
-                          .color(this.palette.accent)
-                          .backgroundColor(this.palette.bgElevated)
-                          .margin({ top: 4 })
-                      }
-                    }
-                    .layoutWeight(1)
-                    .alignItems(HorizontalAlign.Start)
-
-                    if (item.status === 'completed') {
-                      Button({ type: ButtonType.Normal, stateEffect: true }) {
-                        Image($r('app.media.ic_open'))
-                          .width(19)
-                          .height(19)
-                          .fillColor(this.palette.textPrimary)
-                      }
-                      .width(34)
-                      .height(34)
-                      .borderRadius(8)
-                      .backgroundColor(Color.Transparent)
-                      .onClick(() => {
-                        void this.handlePreview(item);
-                      })
-
-                      Button({ type: ButtonType.Normal, stateEffect: true }) {
-                        Image($r('app.media.ic_folder'))
-                          .width(19)
-                          .height(19)
-                          .fillColor(this.palette.textPrimary)
-                      }
-                      .width(34)
-                      .height(34)
-                      .borderRadius(8)
-                      .backgroundColor(Color.Transparent)
-                      .onClick(() => {
-                        void this.handleSaveToFiles(item);
-                      })
-
-                      Button({ type: ButtonType.Normal, stateEffect: true }) {
-                        Image($r('app.media.ic_share'))
-                          .width(19)
-                          .height(19)
-                          .fillColor(this.palette.textPrimary)
-                      }
-                      .width(34)
-                      .height(34)
-                      .borderRadius(8)
-                      .backgroundColor(Color.Transparent)
-                      .onClick(() => {
-                        void this.handleShare(item);
-                      })
-                    } else if (item.status === 'failed') {
-                      Button({ type: ButtonType.Normal, stateEffect: true }) {
-                        Image($r('app.media.ic_refresh'))
-                          .width(19)
-                          .height(19)
-                          .fillColor(this.palette.accent)
-                      }
-                      .width(34)
-                      .height(34)
-                      .borderRadius(8)
-                      .backgroundColor(Color.Transparent)
-                      .onClick(() => {
-                        this.store.startDownload(item.transfer);
-                      })
-                    }
-
-                    Button({ type: ButtonType.Normal, stateEffect: true }) {
-                      Image($r('app.media.ic_close'))
-                        .width(18)
-                        .height(18)
-                        .fillColor(this.palette.textMuted)
-                    }
-                    .width(32)
-                    .height(32)
-                    .borderRadius(8)
-                    .backgroundColor(Color.Transparent)
-                    .onClick(() => {
-                      this.store.removeDownload(item.sessionId);
-                    })
-                  }
-                  .width('100%')
-                  .padding(12)
-                  .backgroundColor(this.palette.bgSurface)
-                  .borderRadius(10)
+                  this.DownloadRow(item)
                 }
               },
               (item: DownloadProgress) => `${item.sessionId}_${item.status}_${item.progress}`
@@ -293,7 +242,7 @@ export struct DownloadsView {
           }
           .width('100%')
           .height('100%')
-          .padding(16)
+          .padding({ left: 16, right: 16, top: 6, bottom: 16 })
         }
         .layoutWeight(1)
         .width('100%')
