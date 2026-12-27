@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Zen Send HarmonyOS client"
+    },
+    {
+      "name": "entry_ability_desc",
+      "value": "Zen Send cross-platform transfer and notes"
+    },
+    {
+      "name": "entry_ability_label",
+      "value": "Zen Send"
+    }
+  ]
+}
