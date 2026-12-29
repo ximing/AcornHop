@@ -142,6 +142,7 @@ describe('OidcService & AuthService registration sync', () => {
   const envKeys = [
     'NODE_ENV',
     'WEB_ORIGIN',
+    'OIDC_LEGACY_WEB_ORIGIN',
     'OIDC_ISSUER',
     'OIDC_CLIENT_ID',
     'OIDC_CLIENT_SECRET',
@@ -258,6 +259,36 @@ describe('OidcService & AuthService registration sync', () => {
       return new Response('not found', { status: 404 });
     }) as typeof fetch;
   }
+
+  it('keeps the OIDC cookie and the final redirect on the configured legacy site', async () => {
+    enableOidc(false);
+    const origin = 'https://acornhop.aimo.plus';
+    const legacy = 'https://zs.aimo.plus';
+    process.env.WEB_ORIGIN = origin;
+    process.env.OIDC_REDIRECT_URI = origin + '/api/auth/oidc/callback';
+    process.env.OIDC_LEGACY_WEB_ORIGIN = legacy;
+    const profile = { sub: 'legacy', email: 'legacy@example.org' };
+    await mockIdpFlow(profile, 'placeholder');
+    const { res, cookies } = makeMockRes();
+    const host = 'zs.aimo.plus';
+    const start = new URL(await oidcService.beginLogin({ headers: { host } } as Request, res));
+    assert.equal(start.searchParams.get('redirect_uri'), legacy + '/api/auth/oidc/callback');
+    await mockIdpFlow(profile, start.searchParams.get('nonce')!);
+    const redirect = await oidcService.completeCallback(
+      {
+        headers: { host },
+        cookies,
+        query: { state: start.searchParams.get('state'), code: 'test-code' },
+      } as unknown as Request,
+      makeMockRes().res
+    );
+    assert.ok(redirect.startsWith(legacy + '/#/login?oidc_code='));
+    for (const name of ['acornhop.aimo.plus', 'files.example.org']) {
+      const req = { headers: { host: name } } as Request;
+      const location = new URL(await oidcService.beginLogin(req, makeMockRes().res));
+      assert.equal(location.searchParams.get('redirect_uri'), origin + '/api/auth/oidc/callback');
+    }
+  });
 
   it('JIT-creates a user on first unified login and exchanges single-use code', async () => {
     enableOidc(false);

@@ -233,10 +233,11 @@ export struct TransferFeedPane {
           .maxLines(1)
           .minFontSize(17)
           .maxFontSize(this.showMobileHeader ? 21 : 24)
-        Circle()
+        Row()
           .width(8)
           .height(8)
-          .fill(this.socketConnected ? this.palette.success : this.palette.danger)
+          .borderRadius(4)
+          .backgroundColor(this.socketConnected ? this.palette.success : this.palette.danger)
           .accessibilityText(this.socketConnected ? '实时同步已连接' : '等待重新连接')
       }
       .layoutWeight(1)

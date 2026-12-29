@@ -115,10 +115,10 @@ test('QrParser: parses valid single and double encoded QR login URLs', () => {
     refreshToken: 'ref_456',
     user: { id: 'u1', email: 'test@example.com', nickname: 'Tester' },
   };
-  const single = `https://zs.aimo.plus/api/auth/qr-login?data=${encodeURIComponent(JSON.stringify(payload))}`;
+  const single = `https://acornhop.aimo.plus/api/auth/qr-login?data=${encodeURIComponent(JSON.stringify(payload))}`;
   const parsed = qrParser.parseQrLoginData(single);
   assert.ok(parsed);
-  assert.equal(parsed.serverUrl, 'https://zs.aimo.plus');
+  assert.equal(parsed.serverUrl, 'https://acornhop.aimo.plus');
   assert.equal(parsed.tokens.accessToken, 'acc_123');
   assert.equal(parsed.tokens.user.email, 'test@example.com');
 
@@ -129,13 +129,15 @@ test('QrParser: parses valid single and double encoded QR login URLs', () => {
   assert.equal(parsedDouble.tokens.refreshToken, 'ref_456');
 
   assert.equal(qrParser.parseQrLoginData('not-a-url'), null);
-  assert.equal(qrParser.parseQrLoginData('https://zs.aimo.plus/api/auth/qr-login?data=%7B%7D'), null);
+  assert.equal(qrParser.parseQrLoginData('https://acornhop.aimo.plus/api/auth/qr-login?data=%7B%7D'), null);
 });
 
 test('Formatters: URL normalization, embed URL, UTF-8 byte length, and transfer filtering', () => {
-  assert.equal(formatters.normalizeServerUrl('https://zs.aimo.plus///'), 'https://zs.aimo.plus');
-  assert.equal(formatters.normalizeServerUrl('zs.aimo.plus'), 'https://zs.aimo.plus');
-  assert.equal(formatters.toWebSocketUrl('https://zs.aimo.plus'), 'wss://zs.aimo.plus');
+  assert.equal(formatters.restoredServerUrl('https://zs.aimo.plus/'), 'https://acornhop.aimo.plus');
+  assert.equal(formatters.restoredServerUrl('https://files.example.org/demo/'), 'https://files.example.org/demo');
+  assert.equal(formatters.normalizeServerUrl('https://acornhop.aimo.plus///'), 'https://acornhop.aimo.plus');
+  assert.equal(formatters.normalizeServerUrl('acornhop.aimo.plus'), 'https://acornhop.aimo.plus');
+  assert.equal(formatters.toWebSocketUrl('https://acornhop.aimo.plus'), 'wss://acornhop.aimo.plus');
   assert.equal(formatters.toWebSocketUrl('http://localhost:3110'), 'ws://localhost:3110');
 
   assert.equal(formatters.utf8ByteLength('hello'), 5);
@@ -143,7 +145,7 @@ test('Formatters: URL normalization, embed URL, UTF-8 byte length, and transfer 
   assert.equal(formatters.utf8ByteLength('🚀'), 4);
 
   const embed = formatters.buildNoteEmbedUrl(
-    'https://zs.aimo.plus/',
+    'https://acornhop.aimo.plus/',
     'note-1',
     'tok+1',
     'u-1',
@@ -154,7 +156,7 @@ test('Formatters: URL normalization, embed URL, UTF-8 byte length, and transfer 
   );
   assert.equal(
     embed,
-    'https://zs.aimo.plus/#/notes/embed/note-1?access_token=tok%2B1&user_id=u-1&user_name=%E5%B8%AD%E9%93%AD&q=%E6%8A%98%E5%8F%A0%E5%B1%8F&start=12&end=15'
+    'https://acornhop.aimo.plus/#/notes/embed/note-1?access_token=tok%2B1&user_id=u-1&user_name=%E5%B8%AD%E9%93%AD&q=%E6%8A%98%E5%8F%A0%E5%B1%8F&start=12&end=15'
   );
 
   const nowMs = 1_750_000_000_000;
@@ -268,8 +270,8 @@ test('Relative time: same Chinese units in the list and preview', () => {
 
 test('SocketProtocol: Engine.IO v4 and Socket.IO v4 encoding and decoding', () => {
   assert.equal(
-    socketProtocol.buildSocketIoWebSocketUrl('https://zs.aimo.plus/'),
-    'wss://zs.aimo.plus/socket.io/?EIO=4&transport=websocket'
+    socketProtocol.buildSocketIoWebSocketUrl('https://acornhop.aimo.plus/'),
+    'wss://acornhop.aimo.plus/socket.io/?EIO=4&transport=websocket'
   );
   assert.equal(socketProtocol.encodeEnginePong(), '3');
   assert.equal(socketProtocol.encodeSocketConnect('jwt_abc'), '40{"token":"jwt_abc"}');

@@ -17,11 +17,11 @@ function QrScannerInner({ visible, onClose, onScan }: QrScannerProps) {
   const [permission, requestPermission] = useCameraPermissions();
 
   const handleBarCodeScanned = (data: string) => {
-    // Parse QR code: https://zensend.dev/api/auth/qr-login?data={tokens}
+    // Parse QR code: https://acornhop.aimo.plus/api/auth/qr-login?data={tokens}
     try {
       const url = new URL(data);
       const dataParam = url.searchParams.get('data');
-      // Extract server base URL (e.g., https://zensend.dev)
+      // Extract server base URL (e.g., https://acornhop.aimo.plus)
       const serverUrl = `${url.protocol}//${url.host}`;
       if (dataParam) {
         const tokens: AuthTokens = JSON.parse(decodeURIComponent(dataParam));

@@ -45,7 +45,7 @@ export class OidcController {
     const returnTo = typeof query.return === 'string' ? query.return : undefined;
     const parsedNative = parseNativeOidcParams(query);
     if (parsedNative === 'invalid') {
-      res.redirect(this.oidcService.failureLocation('login', 'OIDC_STATE'));
+      res.redirect(this.oidcService.failureLocation('login', 'OIDC_STATE', undefined, req));
       return res;
     }
     try {
@@ -61,7 +61,12 @@ export class OidcController {
       logger.error({ err: error }, 'OIDC start failed');
       this.oidcService.clearOidcCookie(res);
       res.redirect(
-        this.oidcService.failureLocation('login', 'OIDC_UNAVAILABLE', parsedNative ?? undefined)
+        this.oidcService.failureLocation(
+          'login',
+          'OIDC_UNAVAILABLE',
+          parsedNative ?? undefined,
+          req
+        )
       );
       return res;
     }
@@ -76,7 +81,7 @@ export class OidcController {
     } catch (error) {
       logger.error({ err: error }, 'OIDC callback failed');
       this.oidcService.clearOidcCookie(res);
-      res.redirect(this.oidcService.failureLocation('login', 'OIDC_UNAVAILABLE'));
+      res.redirect(this.oidcService.failureLocation('login', 'OIDC_UNAVAILABLE', undefined, req));
       return res;
     }
   }

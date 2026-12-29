@@ -218,6 +218,17 @@ export function resolveOidcConfig(env: OidcEnv): OidcResolution {
   };
 }
 
+// Existing clients start login at the old site. Its host-only state cookie
+// must return there too. Only use the exact, operator-configured HTTPS alias.
+export function oidcForHost(config: OidcConfig, host?: string, legacyOrigin?: string): OidcConfig {
+  if (!host || !legacyOrigin) return config;
+  const alias = httpsUrl(legacyOrigin);
+  if (!alias || alias.pathname !== '/' || alias.origin !== legacyOrigin) return config;
+  const authority = host.toLowerCase().replace(/:443$/, '');
+  if (authority !== alias.host) return config;
+  return { ...config, webOrigin: alias.origin, redirectUri: alias.origin + OIDC_CALLBACK_PATH };
+}
+
 export function sanitizeReturnTo(raw: string | undefined, webOrigin: string): string {
   if (!raw || raw.length > 512 || raw.includes('\\') || raw.startsWith('//')) return '/';
   if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return '/';

@@ -1,6 +1,6 @@
 import { ThemeMode, TimeFilter, TransferFilter, TransferSession } from './Types';
 
-export const DEFAULT_SERVER_URL: string = 'https://zs.aimo.plus';
+export const DEFAULT_SERVER_URL: string = 'https://acornhop.aimo.plus';
 
 export function normalizeServerUrl(raw: string): string {
   const trimmed = raw.trim();
@@ -15,6 +15,12 @@ export function normalizeServerUrl(raw: string): string {
     url = url.slice(0, url.length - 1);
   }
   return url;
+}
+
+// Upgrade only the previous official endpoint. Keep self-hosted URLs intact.
+export function restoredServerUrl(raw: string): string {
+  const saved = normalizeServerUrl(raw);
+  return saved === 'https://zs.aimo.plus' ? DEFAULT_SERVER_URL : saved;
 }
 
 export function toWebSocketUrl(serverUrl: string): string {

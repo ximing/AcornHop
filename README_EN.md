@@ -4,6 +4,8 @@
 
 Share files, send text, and sync notes across your phone, tablet, and computer.
 
+[Open AcornHop](https://acornhop.aimo.plus) · [Downloads](https://github.com/ximing/AcornHop/releases) · [HarmonyOS privacy policy](https://acornhop.aimo.plus/harmony-privacy.html)
+
 <p align="center">
   <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20HarmonyOS%20%7C%20Android%20%7C%20iOS%20%7C%20Web-blue" alt="Platforms">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
@@ -72,8 +74,8 @@ Open `docs/acornhop.html` locally to compare sign-in, transfers, notes, and dark
 
 ```bash
 # Clone the project
-git clone https://github.com/your-org/zen-send.git
-cd zen-send
+git clone https://github.com/ximing/AcornHop.git
+cd AcornHop
 
 # Install dependencies
 pnpm install
@@ -146,7 +148,7 @@ pnpm typecheck        # TypeScript check
 pnpm --filter @zen-send/server migrate:generate  # Generate migration
 pnpm --filter @zen-send/server migrate:migrate    # Run migration
 
-# Desktop build (production loads https://zs.aimo.plus)
+# Desktop build (production loads https://acornhop.aimo.plus)
 cd apps/tauri && pnpm dist:mac    # Build macOS .app / .dmg
 cd apps/tauri && pnpm dist:win    # Build Windows .exe
 cd apps/tauri && pnpm dist:linux  # Build Linux AppImage / .deb

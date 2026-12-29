@@ -88,9 +88,9 @@ jobs:
         with:
           projectPath: apps/tauri
           tagName: v__VERSION__-pc-${{ github.run_number }}
-          releaseName: Release v__VERSION__-pc-${{ github.run_number }} (Desktop)
+          releaseName: AcornHop v__VERSION__-pc-${{ github.run_number }} (Desktop)
           releaseBody: |
-            Tauri desktop shell. The app loads https://zs.aimo.plus.
+            搬栗鼠 AcornHop · https://acornhop.aimo.plus
 
             ## Downloads
             - macOS Apple Silicon: `.dmg`

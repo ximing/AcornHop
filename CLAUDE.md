@@ -85,7 +85,7 @@ components/
 - **Server**: Express.js + routing-controllers + Socket.io + typedi
 - **Web**: React 19 + Vite + Tailwind CSS v4 + @rabjs/react
 - **Mobile**: React Native + Expo
-- **Desktop**: Tauri 2 shell that loads the web app (production: https://zs.aimo.plus)
+- **Desktop**: Tauri 2 shell that loads the web app (production: https://acornhop.aimo.plus)
 - **Validation**: class-validator + class-transformer
 - **Database**: Drizzle ORM + MySQL
 - **File Storage**: AWS S3 (presigned URLs for direct client upload)

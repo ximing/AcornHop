@@ -130,9 +130,9 @@ jobs:
         run: |
           TAG="v${{ steps.version.outputs.version }}-${{ github.run_number }}"
           gh release create "$TAG" \
-            --title "Release $TAG" \
+            --title "搬栗鼠 AcornHop $TAG (Android)" \
             --notes "Android APK，仅 arm64-v8a。由 GitHub Actions 签名构建。" \
-            app-release.apk \
+            "app-release.apk#AcornHop-$TAG.apk" \
             latest.json
 
       - name: ☁️ Upload to MinIO (S3)

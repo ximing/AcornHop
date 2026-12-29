@@ -27,6 +27,7 @@ import {
   isSyntheticEmail,
   keycloakCreatedUserId,
   keycloakPasswordCredential,
+  oidcForHost,
   oidcMobileCallbackUrl,
   oidcWebHashUrl,
   realmOf,
@@ -135,9 +136,11 @@ export class OidcService {
     return { user, password };
   }
 
-  private enabledConfig(): OidcConfig | null {
+  private enabledConfig(req?: Request): OidcConfig | null {
     const resolved = resolveOidcConfig(this.getEnv());
-    return resolved.enabled ? resolved.config : null;
+    return resolved.enabled
+      ? oidcForHost(resolved.config, req?.headers?.host, process.env.OIDC_LEGACY_WEB_ORIGIN)
+      : null;
   }
 
   resetCaches(): void {
@@ -204,8 +207,8 @@ export class OidcService {
     };
   }
 
-  private getWebOriginFallback(): string {
-    const cfg = this.enabledConfig();
+  private getWebOriginFallback(req?: Request): string {
+    const cfg = this.enabledConfig(req);
     if (cfg) return cfg.webOrigin;
     return resolveWebOrigin(this.getEnv()) || 'http://localhost:5274';
   }
@@ -213,12 +216,13 @@ export class OidcService {
   failureLocation(
     mode: 'login' | 'bind',
     code?: OidcErrorCode,
-    native?: NativeOidcRequest
+    native?: NativeOidcRequest,
+    req?: Request
   ): string {
     if (native) {
       return oidcMobileCallbackUrl(native.state, { error: code ?? 'OIDC_UNAVAILABLE' });
     }
-    const origin = this.getWebOriginFallback();
+    const origin = this.getWebOriginFallback(req);
     if (!code) {
       return oidcWebHashUrl(origin, mode === 'bind' ? '/settings' : '/login');
     }
@@ -480,14 +484,14 @@ export class OidcService {
     returnRaw?: string,
     native?: NativeOidcRequest
   ): Promise<string> {
-    const cfg = this.enabledConfig();
+    const cfg = this.enabledConfig(req);
     if (!cfg) {
       return native
-        ? this.failureLocation('login', 'OIDC_UNAVAILABLE', native)
+        ? this.failureLocation('login', 'OIDC_UNAVAILABLE', native, req)
         : oidcWebHashUrl(this.getWebOriginFallback(), '/login');
     }
     if (!this.consumeRateLimit(req.ip)) {
-      return this.failureLocation('login', 'RATE_LIMITED', native);
+      return this.failureLocation('login', 'RATE_LIMITED', native, req);
     }
     let doc: Discovery;
     try {
@@ -504,7 +508,7 @@ export class OidcService {
         },
         'OIDC discovery failed'
       );
-      return this.failureLocation('login', 'OIDC_UNAVAILABLE', native);
+      return this.failureLocation('login', 'OIDC_UNAVAILABLE', native, req);
     }
     const tx: Tx = {
       state: randomBytes(32).toString('base64url'),
@@ -525,7 +529,7 @@ export class OidcService {
     userId: string,
     returnRaw?: string
   ): Promise<{ authorizeUrl: string }> {
-    const cfg = this.enabledConfig();
+    const cfg = this.enabledConfig(req);
     if (!cfg) {
       throw new OidcProvisionError(503, 'OIDC_PROVISION_FAILED', '统一登录未启用');
     }
@@ -723,12 +727,12 @@ export class OidcService {
   async completeCallback(req: Request, res: Response): Promise<string> {
     const tx = this.readTx(req);
     this.clearOidcCookie(res);
-    const cfg = this.enabledConfig();
+    const cfg = this.enabledConfig(req);
     const mode = tx?.mode ?? 'login';
     const native = tx?.native;
     if (!cfg) {
       return native
-        ? this.failureLocation('login', 'OIDC_UNAVAILABLE', native)
+        ? this.failureLocation('login', 'OIDC_UNAVAILABLE', native, req)
         : oidcWebHashUrl(this.getWebOriginFallback(), '/login');
     }
 
@@ -737,7 +741,7 @@ export class OidcService {
         { oidcError: code, issuerHost: cfg.issuerHost, mode, native: Boolean(native), ...extra },
         'OIDC callback failed'
       );
-      return this.failureLocation(mode, code, native);
+      return this.failureLocation(mode, code, native, req);
     };
 
     const query = req.query as { code?: unknown; state?: unknown; error?: unknown };

@@ -1,12 +1,13 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "AcornHop",
-  "version": "1.0.11",
+  "mainBinaryName": "AcornHop",
+  "version": "1.0.12",
   "identifier": "com.zensend.app",
   "build": {
     "beforeDevCommand": "node scripts/before-dev.mjs",
     "devUrl": "http://localhost:5274",
-    "frontendDist": "https://zs.aimo.plus"
+    "frontendDist": "https://acornhop.aimo.plus"
   },
   "app": {
     "withGlobalTauri": false,
@@ -38,6 +39,7 @@
       "icons/icon.ico"
     ],
     "category": "Productivity",
+    "homepage": "https://acornhop.aimo.plus",
     "shortDescription": "Cross-device content transfer",
     "longDescription": "AcornHop - Cross-platform clipboard, text, and file transfer tool",
     "copyright": "Copyright © 2026 AcornHop",

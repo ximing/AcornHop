@@ -68,8 +68,8 @@ describe('oidc-logic', () => {
     const prodHttps = resolveOidcConfig({
       ...BASE_ENV,
       NODE_ENV: 'production',
-      WEB_ORIGIN: 'https://zs.aimo.plus',
-      OIDC_REDIRECT_URI: 'https://zs.aimo.plus/api/auth/oidc/callback',
+      WEB_ORIGIN: 'https://acornhop.aimo.plus',
+      OIDC_REDIRECT_URI: 'https://acornhop.aimo.plus/api/auth/oidc/callback',
     });
     assert.equal(prodHttps.enabled, true);
   });
@@ -212,14 +212,17 @@ describe('oidc-logic', () => {
   });
 
   it('sanitizes returnTo, builds hash URLs, redacts URLs, and detects MySQL duplicate error', () => {
-    assert.equal(sanitizeReturnTo('/notes', 'https://zs.aimo.plus'), '/notes');
-    assert.equal(sanitizeReturnTo('https://evil.example/x', 'https://zs.aimo.plus'), '/');
-    assert.equal(sanitizeReturnTo('//evil.example/x', 'https://zs.aimo.plus'), '/');
-    assert.equal(sanitizeReturnTo('/api/auth/oidc/callback', 'https://zs.aimo.plus'), '/');
+    assert.equal(sanitizeReturnTo('/notes', 'https://acornhop.aimo.plus'), '/notes');
+    assert.equal(sanitizeReturnTo('https://evil.example/x', 'https://acornhop.aimo.plus'), '/');
+    assert.equal(sanitizeReturnTo('//evil.example/x', 'https://acornhop.aimo.plus'), '/');
+    assert.equal(sanitizeReturnTo('/api/auth/oidc/callback', 'https://acornhop.aimo.plus'), '/');
 
     assert.equal(
-      oidcWebHashUrl('https://zs.aimo.plus', '/login', { oidc_code: 'abc', return: undefined }),
-      'https://zs.aimo.plus/#/login?oidc_code=abc'
+      oidcWebHashUrl('https://acornhop.aimo.plus', '/login', {
+        oidc_code: 'abc',
+        return: undefined,
+      }),
+      'https://acornhop.aimo.plus/#/login?oidc_code=abc'
     );
     assert.equal(
       redactOidcUrl('/api/auth/oidc/callback?code=s1&state=s2&ok=1'),

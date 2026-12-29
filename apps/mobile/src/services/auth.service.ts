@@ -20,7 +20,7 @@ import {
 const TOKEN_KEY = 'zen_send_tokens';
 const SERVER_URL_KEY = 'zen_send_server_url';
 const DEVICE_ID_KEY = 'zen_send_device_id';
-const DEFAULT_SERVER_URL = 'https://zs.aimo.plus';
+const DEFAULT_SERVER_URL = 'https://acornhop.aimo.plus';
 
 export class OidcCancelledError extends Error {
   constructor() {
@@ -65,7 +65,8 @@ export class AuthService extends Service {
     try {
       const stored = await AsyncStorage.getItem(SERVER_URL_KEY);
       if (stored) {
-        this.serverUrl = this.normalizeUrl(stored);
+        const saved = this.normalizeUrl(stored);
+        this.serverUrl = saved === 'https://zs.aimo.plus' ? DEFAULT_SERVER_URL : saved;
       }
     } catch {
       // Use default

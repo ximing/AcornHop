@@ -73,10 +73,11 @@ export struct NavigationShell {
       Column() {
         Column({ space: 6 }) {
           this.AvatarCircle(36)
-          Circle()
+          Row()
             .width(7)
             .height(7)
-            .fill(this.socketConnected ? this.palette.success : this.palette.danger)
+            .borderRadius(3.5)
+            .backgroundColor(this.socketConnected ? this.palette.success : this.palette.danger)
         }
         .padding({ top: 14, bottom: 16 })
         .onClick(() => {
@@ -202,10 +203,11 @@ export struct NavigationShell {
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
             Row({ space: 5 }) {
-              Circle()
+              Row()
                 .width(6)
                 .height(6)
-                .fill(this.socketConnected ? this.palette.success : this.palette.danger)
+                .borderRadius(3)
+                .backgroundColor(this.socketConnected ? this.palette.success : this.palette.danger)
               Text(this.socketConnected ? '实时同步在线' : '离线')
                 .fontSize(11)
                 .fontColor(this.palette.textSecondary)

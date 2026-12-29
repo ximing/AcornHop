@@ -27,7 +27,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
                         name: Some("AcornHop".into()),
                         version: Some(version),
                         copyright: Some("Copyright © 2026 AcornHop".into()),
-                        website: Some("https://github.com/ximing/zen-send".into()),
+                        website: Some("https://github.com/ximing/AcornHop".into()),
                         website_label: Some("GitHub".into()),
                         comments: Some(
                             "Cross-platform clipboard, text, and file transfer tool".into(),
@@ -194,7 +194,7 @@ fn handle_menu(app: &AppHandle, event: MenuEvent) {
         "github" => {
             let _ = app
                 .opener()
-                .open_url("https://github.com/ximing/zen-send", None::<&str>);
+                .open_url("https://github.com/ximing/AcornHop", None::<&str>);
         }
         "about-dialog" => {
             let version = app.package_info().version.to_string();

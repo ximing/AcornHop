@@ -257,10 +257,11 @@ export struct SettingsView {
                 .fontWeight(FontWeight.Medium)
                 .fontColor(this.palette.textSecondary)
               Row({ space: 8 }) {
-                Circle()
+                Row()
                   .width(8)
                   .height(8)
-                  .fill(this.socketConnected ? this.palette.success : this.palette.danger)
+                  .borderRadius(4)
+                  .backgroundColor(this.socketConnected ? this.palette.success : this.palette.danger)
                 Text(this.serverUrl)
                   .fontSize(14)
                   .fontColor(this.palette.textPrimary)
@@ -340,10 +341,11 @@ export struct SettingsView {
                 this.devices,
                 (dev: DeviceInfo) => {
                   Row({ space: 10 }) {
-                    Circle()
+                    Row()
                       .width(8)
                       .height(8)
-                      .fill(dev.isOnline ? getDeviceColor(dev.type) : this.palette.textMuted)
+                      .borderRadius(4)
+                      .backgroundColor(dev.isOnline ? getDeviceColor(dev.type) : this.palette.textMuted)
                     Text(dev.name || dev.id)
                       .fontSize(14)
                       .fontColor(this.palette.textPrimary)

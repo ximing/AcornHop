@@ -74,7 +74,7 @@ function createStagedProject(mode) {
       'async init(context: common.Context): Promise<void> {',
       `async init(context: common.Context): Promise<void> {
     this.context = context;
-    this.serverUrl = 'https://zs.aimo.plus';
+    this.serverUrl = 'https://acornhop.aimo.plus';
     this.themePreference = 'light';
     this.isReady = true;
     this.emitChange();
@@ -123,7 +123,7 @@ function createStagedProject(mode) {
     });
     const seedCode = `async init(context: common.Context): Promise<void> {
     this.context = context;
-    this.serverUrl = 'https://zs.aimo.plus';
+    this.serverUrl = 'https://acornhop.aimo.plus';
     this.themePreference = '${isDarkMode ? 'dark' : 'light'}';
     this.accessToken = 'preview-token';
     this.refreshToken = 'preview-refresh';

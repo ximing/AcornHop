@@ -1,6 +1,6 @@
 [package]
 name = "zen-send-desktop"
-version = "1.0.11"
+version = "1.0.12"
 description = "AcornHop desktop shell"
 authors = ["AcornHop"]
 edition = "2021"

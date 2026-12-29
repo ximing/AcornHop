@@ -50,7 +50,7 @@ const SetupContent = observer(() => {
               onChange={(e) => {
                 service.serverUrl = e.target.value;
               }}
-              placeholder="https://zs.aimo.plus"
+              placeholder="https://acornhop.aimo.plus"
               className="w-full h-12 px-4 bg-[var(--bg-surface)]
                          rounded-md text-[var(--text-primary)] placeholder-[var(--text-muted)]
                          focus:outline-none focus:outline-2 focus:outline-offset-2 focus:outline-[var(--border-focus)]"

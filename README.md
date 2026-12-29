@@ -4,6 +4,8 @@
 
 在自己的手机、平板和电脑之间传文件、发文字、同步笔记。
 
+[打开搬栗鼠](https://acornhop.aimo.plus) · [下载安装包](https://github.com/ximing/AcornHop/releases) · [鸿蒙隐私政策](https://acornhop.aimo.plus/harmony-privacy.html)
+
 <p align="center">
   <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20HarmonyOS%20%7C%20Android%20%7C%20iOS%20%7C%20Web-blue" alt="Platforms">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
@@ -74,8 +76,8 @@ Web 端支持直接拖放文件和文件夹。文件夹内的文件会分别发�
 
 ```bash
 # 克隆项目
-git clone https://github.com/your-org/zen-send.git
-cd zen-send
+git clone https://github.com/ximing/AcornHop.git
+cd AcornHop
 
 # 安装依赖
 pnpm install
@@ -148,7 +150,7 @@ pnpm typecheck        # TypeScript 类型检查
 pnpm --filter @zen-send/server migrate:generate  # 生成迁移
 pnpm --filter @zen-send/server migrate:migrate  # 执行迁移
 
-# 桌面端构建（生产包加载 https://zs.aimo.plus）
+# 桌面端构建（生产包加载 https://acornhop.aimo.plus）
 cd apps/tauri && pnpm dist:mac    # 构建 macOS .app / .dmg
 cd apps/tauri && pnpm dist:win    # 构建 Windows .exe
 cd apps/tauri && pnpm dist:linux  # 构建 Linux AppImage / .deb

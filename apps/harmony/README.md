@@ -20,7 +20,7 @@
 
 ## 功能对齐清单
 
-- **认证与连接**：支持服务器地址配置（默认 `https://zs.aimo.plus`）、邮箱密码登录与注册、华为 ScanKit 扫码登录（解析 `/api/auth/qr-login?data=...`）、Asset Store Kit 凭据持久化、单飞 401 自动刷新令牌与退出登录。
+- **认证与连接**：支持服务器地址配置（默认 `https://acornhop.aimo.plus`）、邮箱密码登录与注册、华为 ScanKit 扫码登录（解析 `/api/auth/qr-login?data=...`）、Asset Store Kit 凭据持久化、单飞 401 自动刷新令牌与退出登录。
 - **实时同步**：纯 ArkTS 实现的 Engine.IO v4 / Socket.IO v4 客户端（与服务端 `socket.io@4.8.3` 互通），支持 `device:register`、`device:heartbeat`、`transfer:new` 增量入列与顶部提示、`transfer:progress`、`device:list`、在线状态指示与断线退避重连。
 - **文本与文件传输**：
   - 文本发送（`<= 10KB` 走内联 DB；超长文本自动转为 `.txt` 走 S3 上传）、系统剪贴板粘贴（原生 `PasteButton` 安全控件）。

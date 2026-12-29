@@ -3,7 +3,7 @@ import { asset } from '@kit.AssetStoreKit';
 import { common } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';
 import { AuthTokens, DownloadProgress, ThemePreference } from '../model/Types';
-import { DEFAULT_SERVER_URL, normalizeServerUrl } from '../model/Formatters';
+import { DEFAULT_SERVER_URL, normalizeServerUrl, restoredServerUrl } from '../model/Formatters';
 
 const PREFS_NAME = 'zen_send_prefs';
 const KEY_SERVER_URL = 'zen_send_server_url';
@@ -74,7 +74,7 @@ export class StorageService {
 
   async loadServerUrl(): Promise<string> {
     const raw = await this.getString(KEY_SERVER_URL, DEFAULT_SERVER_URL);
-    return normalizeServerUrl(raw);
+    return restoredServerUrl(raw);
   }
 
   async saveServerUrl(url: string): Promise<string> {

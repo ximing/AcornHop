@@ -212,10 +212,11 @@ export struct TransferDetailPane {
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.textPrimary)
         Row({ space: 8 }) {
-          Circle()
+          Row()
             .width(8)
             .height(8)
-            .fill(this.socketConnected ? this.palette.success : this.palette.danger)
+            .borderRadius(4)
+            .backgroundColor(this.socketConnected ? this.palette.success : this.palette.danger)
           Text(this.socketConnected ? '实时同步已连接' : '等待重新连接')
             .fontSize(13)
             .fontColor(this.palette.textSecondary)

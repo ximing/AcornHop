@@ -18,8 +18,14 @@ describe('Tauri desktop contract', () => {
   it('loads the hosted site in production and vite on 5274 in dev', () => {
     assert.equal(conf.identifier, 'com.zensend.app');
     assert.equal(conf.productName, 'AcornHop');
+    assert.equal(conf.mainBinaryName, 'AcornHop');
+    assert.equal(conf.bundle.homepage, conf.build.frontendDist);
+    assert.ok(caps.remote.urls.includes(conf.build.frontendDist));
+    assert.ok(caps.remote.urls.includes(conf.build.frontendDist + '/*'));
+    assert.ok(read('src-tauri/src/state.rs').includes('PROD_WEB_URL: &str = "' + conf.build.frontendDist + '"'));
+    assert.ok(read('src-tauri/src/menu.rs').includes('https://github.com/ximing/AcornHop'));
     assert.equal(conf.build.devUrl, 'http://localhost:5274');
-    assert.equal(conf.build.frontendDist, 'https://zs.aimo.plus');
+    assert.equal(conf.build.frontendDist, 'https://acornhop.aimo.plus');
     assert.equal(conf.build.beforeDevCommand, 'node scripts/before-dev.mjs');
     assert.equal(conf.app.withGlobalTauri, false);
     assert.equal(conf.app.windows[0].label, 'main');

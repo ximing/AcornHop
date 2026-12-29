@@ -6,7 +6,7 @@ use std::sync::Mutex;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 
-pub const PROD_WEB_URL: &str = "https://zs.aimo.plus";
+pub const PROD_WEB_URL: &str = "https://acornhop.aimo.plus";
 pub const DEV_WEB_URL: &str = "http://localhost:5274";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -84,7 +84,8 @@ pub fn load_config(app: &AppHandle) -> PersistedConfig {
         return PersistedConfig::default();
     };
     let mut config: PersistedConfig = serde_json::from_str(&raw).unwrap_or_default();
-    if config.server_url.trim().is_empty() {
+    let saved = config.server_url.trim().trim_end_matches('/');
+    if saved.is_empty() || saved == "https://zs.aimo.plus" {
         config.server_url = app_url();
     }
     if config.window.width < 460.0 {

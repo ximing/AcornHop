@@ -143,7 +143,7 @@ function LoginScreen() {
             ]}
             value={serverUrl}
             onChangeText={setServerUrl}
-            placeholder="https://zs.aimo.plus"
+            placeholder="https://acornhop.aimo.plus"
             placeholderTextColor={colors.textMuted}
             autoCapitalize="none"
             autoCorrect={false}
