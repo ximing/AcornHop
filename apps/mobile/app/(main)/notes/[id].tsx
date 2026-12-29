@@ -149,7 +149,7 @@ function NoteEditorScreenInner() {
                       webViewRef.current?.reload();
                     }}
                   >
-                    <Text style={styles.retryButtonText}>重试</Text>
+                    <Text style={[styles.retryButtonText, { color: colors.onAccent }]}>重试</Text>
                   </TouchableOpacity>
                 </>
               ) : (
@@ -191,7 +191,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
   },
   retryButtonText: {
-    color: '#fff',
     fontSize: 13,
     fontWeight: '600',
   },

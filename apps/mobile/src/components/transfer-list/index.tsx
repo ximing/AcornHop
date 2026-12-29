@@ -98,7 +98,7 @@ function TransferListInner({ onItemPress, onDownload }: TransferListProps) {
           onPress={() => homeService.loadTransfers()}
           activeOpacity={0.8}
         >
-          <Text style={styles.retryButtonText}>重试</Text>
+          <Text style={[styles.retryButtonText, { color: colors.onAccent }]}>重试</Text>
         </TouchableOpacity>
       </View>
     );
@@ -141,8 +141,10 @@ function TransferListInner({ onItemPress, onDownload }: TransferListProps) {
           onPress={scrollToBottom}
           activeOpacity={0.9}
         >
-          <Text style={styles.bannerText}>{newTransferCount} 条新传输</Text>
-          <Ionicons name="chevron-down" size={16} color="#fff" />
+          <Text style={[styles.bannerText, { color: colors.onAccent }]}>
+            {newTransferCount} 条新传输
+          </Text>
+          <Ionicons name="chevron-down" size={16} color={colors.onAccent} />
         </TouchableOpacity>
       )}
 
@@ -202,7 +204,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
   },
   retryButtonText: {
-    color: '#fff',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -224,7 +225,6 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   bannerText: {
-    color: '#fff',
     fontSize: 13,
     fontWeight: '600',
   },

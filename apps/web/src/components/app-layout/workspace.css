@@ -184,7 +184,7 @@
   background: var(--panel);
   color: var(--accent);
   font-weight: 650;
-  box-shadow: 0 1px 4px #102c1e0a;
+  box-shadow: 0 1px 4px #0000000a;
 }
 .nav-links .work-link[aria-current='page'] {
   background: var(--primary);
@@ -476,7 +476,7 @@ dialog.work-modal {
   padding: 16px;
 }
 .work-modal::backdrop {
-  background: #07161072;
+  background: #00000072;
   backdrop-filter: blur(3px);
 }
 .work-modal.navigation {
@@ -486,7 +486,7 @@ dialog.work-modal {
   width: min(300px, 86vw);
   height: 100%;
   background: var(--bg-sidebar);
-  box-shadow: 10px 0 60px #07161021;
+  box-shadow: 10px 0 60px #00000021;
 }
 
 /* Task history is local to the current signed-in session. */
@@ -499,7 +499,7 @@ dialog.work-confirm {
 }
 .task-panel::backdrop,
 .work-confirm::backdrop {
-  background: #0a231c52;
+  background: #00000052;
 }
 .task-panel {
   margin: 0 0 0 auto;

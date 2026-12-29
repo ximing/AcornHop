@@ -41,10 +41,13 @@ function QrScannerInner({ visible, onClose, onScan }: QrScannerProps) {
   if (!permission.granted) {
     return (
       <Modal visible={visible} onRequestClose={onClose}>
-        <View style={[styles.container, { backgroundColor: colors.bgPrimary }]}>
+        <View style={[styles.container, { backgroundColor: colors.bgAuth }]}>
           <Text style={[styles.message, { color: colors.textPrimary }]}>扫码登录需要使用相机</Text>
-          <TouchableOpacity style={styles.button} onPress={requestPermission}>
-            <Text style={styles.buttonText}>允许访问相机</Text>
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: colors.authPrimary }]}
+            onPress={requestPermission}
+          >
+            <Text style={[styles.buttonText, { color: colors.onAuthPrimary }]}>允许访问相机</Text>
           </TouchableOpacity>
         </View>
       </Modal>
@@ -69,7 +72,7 @@ function QrScannerInner({ visible, onClose, onScan }: QrScannerProps) {
           >
             <Ionicons name="close" size={24} color="white" />
           </TouchableOpacity>
-          <View style={styles.frame} />
+          <View style={[styles.frame, { borderColor: colors.authPrimary }]} />
         </View>
       </View>
     </Modal>
@@ -88,14 +91,12 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   button: {
-    backgroundColor: '#17634F',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
   },
   buttonText: {
-    color: 'white',
-    fontWeight: '500',
+    fontWeight: '600',
   },
   camera: {
     flex: 1,
@@ -125,7 +126,6 @@ const styles = StyleSheet.create({
     width: 250,
     height: 250,
     borderWidth: 2,
-    borderColor: '#17634F',
     borderRadius: 16,
   },
 });

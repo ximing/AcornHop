@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { theme, storageKey, getResolvedTheme, type Theme, type ThemeMode } from './tokens';
+import { theme, storageKey, getSystemTheme, type Theme, type ThemeMode } from './tokens';
 
 interface ThemeContextValue {
   mode: ThemeMode;
@@ -28,7 +28,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return 'system';
   });
 
-  const resolvedTheme = getResolvedTheme(mode);
+  const [systemTheme, setSystemTheme] = useState(getSystemTheme);
+  const resolvedTheme = mode === 'system' ? systemTheme : mode;
   const colors = theme[resolvedTheme];
 
   const setMode = (newMode: ThemeMode) => {
@@ -38,16 +39,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     applyCssVariables(colors);
-  }, [colors]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (resolvedTheme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-  }, [resolvedTheme]);
+    const dark = resolvedTheme === 'dark';
+    document.documentElement.classList.toggle('dark', dark);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? colors.bgPrimary : colors.authPrimary);
+  }, [colors, resolvedTheme]);
 
   // Listen for theme changes from ThemeService (e.g., toggleTheme from header)
   useEffect(() => {
@@ -60,24 +57,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('zen-send:themechange', handleThemeChange);
   }, []);
 
-  // Listen for system preference changes when mode is 'system'
+  // Keep the browser chrome, CSS and React consumers on the same resolved theme.
   useEffect(() => {
-    if (mode !== 'system') return;
-
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => {
-      const newResolved = getResolvedTheme('system');
-      applyCssVariables(theme[newResolved]);
-      if (newResolved === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    };
-
+    const handleChange = () => setSystemTheme(getSystemTheme());
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [mode]);
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ mode, resolvedTheme, colors, setMode }}>

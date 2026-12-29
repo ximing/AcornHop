@@ -422,7 +422,7 @@
   top: 52px;
   left: 50%;
   transform: translateX(-50%);
-  box-shadow: 0 5px 18px #13382d24;
+  box-shadow: 0 5px 18px #00000024;
 }
 @container feed (max-width:840px) {
   .send-area {

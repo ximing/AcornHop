@@ -94,7 +94,7 @@ function SearchScreenInner() {
               <Text
                 style={[
                   styles.filterText,
-                  { color: timeFilter === filter.value ? '#FFFFFF' : colors.textPrimary },
+                  { color: timeFilter === filter.value ? colors.onAccent : colors.textPrimary },
                 ]}
               >
                 {filter.label}

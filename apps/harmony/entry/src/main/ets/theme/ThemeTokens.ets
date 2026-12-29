@@ -2,6 +2,10 @@ import { ThemeMode, ThemePreference } from '../model/Types';
 
 export interface ThemePalette {
   bgPrimary: string;
+  bgAuth: string;
+  authPrimary: string;
+  onAuthPrimary: string;
+  authSecondary: string;
   bgSurface: string;
   bgElevated: string;
   textPrimary: string;
@@ -26,6 +30,10 @@ export interface ThemePalette {
 
 export const LIGHT_PALETTE: ThemePalette = {
   bgPrimary: '#F8F7F2',
+  bgAuth: '#F2FCF7',
+  authPrimary: '#A4EECB',
+  onAuthPrimary: '#152D24',
+  authSecondary: '#DCF8EB',
   action: '#17634F',
   onAction: '#FFFFFF',
   secondaryLabel: '#536B60',
@@ -42,32 +50,36 @@ export const LIGHT_PALETTE: ThemePalette = {
   accentSoft: '#1A17634F',
   brandWarm: '#AB471C',
   success: '#198055',
-  danger: '#EF4444',
+  danger: '#B42318',
   overlay: '#80000000',
   onAccent: '#FFFFFF',
 };
 
 export const DARK_PALETTE: ThemePalette = {
-  bgPrimary: '#14221E',
-  action: '#87DBB4',
-  onAction: '#102E23',
-  secondaryLabel: '#B8CBC0',
-  segmentTrack: '#293E35',
+  bgPrimary: '#101010',
+  bgAuth: '#101010',
+  authPrimary: '#EAEAEA',
+  onAuthPrimary: '#161616',
+  authSecondary: '#2A2A2A',
+  action: '#EAEAEA',
+  onAction: '#161616',
+  secondaryLabel: '#C2C2C2',
+  segmentTrack: '#2A2A2A',
   fileTile: '#25364C',
-  bgSurface: '#1E3029',
-  bgElevated: '#293E35',
-  textPrimary: '#F6F3E9',
-  textSecondary: '#B8CBC0',
-  textMuted: '#9AB1A5',
-  borderDefault: '#415D50',
-  borderSubtle: '#344D41',
-  accent: '#87DBB4',
-  accentSoft: '#2487DBB4',
+  bgSurface: '#1C1C1C',
+  bgElevated: '#2A2A2A',
+  textPrimary: '#F5F5F5',
+  textSecondary: '#C2C2C2',
+  textMuted: '#A6A6A6',
+  borderDefault: '#4D4D4D',
+  borderSubtle: '#393939',
+  accent: '#EAEAEA',
+  accentSoft: '#1FFFFFFF',
   brandWarm: '#FFAE73',
   success: '#73D7A1',
-  danger: '#EF4444',
+  danger: '#FF8A83',
   overlay: '#99000000',
-  onAccent: '#102E23',
+  onAccent: '#161616',
 };
 
 export function resolveThemeMode(pref: ThemePreference, systemDark: boolean): ThemeMode {

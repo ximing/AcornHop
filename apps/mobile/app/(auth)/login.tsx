@@ -112,7 +112,7 @@ function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.container, { backgroundColor: colors.bgPrimary }]}
+      style={[styles.container, { backgroundColor: colors.bgAuth }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -188,16 +188,16 @@ function LoginScreen() {
           <TouchableOpacity
             style={[
               styles.button,
-              { backgroundColor: colors.accent },
+              { backgroundColor: colors.authPrimary },
               busy && styles.buttonDisabled,
             ]}
             onPress={handleLogin}
             disabled={busy}
           >
             {isLoading ? (
-              <ActivityIndicator color={colors.bgSurface} />
+              <ActivityIndicator color={colors.onAuthPrimary} />
             ) : (
-              <Text style={[styles.buttonText, { color: colors.bgSurface }]}>登录</Text>
+              <Text style={[styles.buttonText, { color: colors.onAuthPrimary }]}>登录</Text>
             )}
           </TouchableOpacity>
 
@@ -230,7 +230,7 @@ function LoginScreen() {
           )}
 
           <TouchableOpacity
-            style={styles.qrButton}
+            style={[styles.qrButton, { backgroundColor: colors.authSecondary }]}
             onPress={() => setShowQrScanner(true)}
             disabled={busy}
           >
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   oidcSection: {
     marginTop: 14,
@@ -341,6 +341,7 @@ const styles = StyleSheet.create({
   },
   qrButton: {
     height: 48,
+    borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 12,

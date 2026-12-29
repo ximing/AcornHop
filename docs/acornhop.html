@@ -9,13 +9,13 @@
     * { box-sizing: border-box }
     body {
       --paper: #f2f0e7; --ink: #173d32; --secondary: #536b60; --warm: #ab471c;
-      --surface: #fffdf7; --line: #14382a21; --active: #125345; --on-active: white;
+      --surface: #fffdf7; --line: #14382a21; --active: #a4eecb; --on-active: #152d24;
       margin: 0; color: var(--ink); background: var(--paper);
       font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
     }
     body.dark {
-      --paper: #0d1915; --ink: #f6f3e9; --secondary: #b8cbc0; --warm: #ffae73;
-      --surface: #1e3029; --line: #d4e4d925; --active: #87dbb4; --on-active: #102e23;
+      --paper: #101010; --ink: #f5f5f5; --secondary: #c2c2c2; --warm: #ffae73;
+      --surface: #1c1c1c; --line: #393939; --active: #eaeaea; --on-active: #161616;
     }
     main { width: min(1180px, 93%, max(880px, 165svh - 232px)); margin: auto; padding: 26px 0 }
     header, nav, .name, footer, figcaption { display: flex; align-items: center }
@@ -34,8 +34,8 @@
     figure:first-child { justify-self: center }
     figcaption { gap: 8px; color: var(--secondary); font-size: 12px; font-weight: 600; margin-bottom: 10px; letter-spacing: .4px }
     figcaption::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--warm) }
-    figure img { display: block; width: 100%; border-radius: 15px; outline: 1px solid var(--line); box-shadow: 0 16px 40px -18px #20372f35 }
-    figure:first-child img { border-radius: 26px; aspect-ratio: 390 / 844; object-fit: contain; background: #f8f7f2 }
+    figure img { display: block; width: 100%; border-radius: 15px; outline: 1px solid var(--line); box-shadow: 0 16px 40px -18px #00000035 }
+    figure:first-child img { border-radius: 26px; aspect-ratio: 390 / 844; object-fit: contain; background: var(--surface) }
     figure a { display: block }
     footer { border-top: 1px solid var(--line); padding-top: 15px; font-size: 13px; color: var(--secondary) }
     footer div { display: flex; flex-wrap: wrap; gap: 16px }
@@ -43,8 +43,8 @@
     a:hover { text-decoration: underline }
     @media (max-width: 800px) {
       main { width: min(92%, 640px); padding-top: 20px }
-      nav { width: 100% }
-      button { flex: auto; padding: 9px 2px; font-size: 13px }
+      nav { width: 100%; flex-wrap: wrap }
+      button { flex: 1 0 30%; padding: 9px 2px; font-size: 13px }
       section { grid-template-columns: 1fr }
       figure:first-child { width: min(76%, 300px) }
       .name img { width: 46px }
@@ -63,7 +63,8 @@
         <button data-harmony="phone-dark" data-web="dark" aria-pressed="false">深色模式</button>
         <button data-harmony="empty-phone" data-web="empty" aria-pressed="false">首次传输</button>
         <button data-harmony="notes-phone" data-web="notes" aria-pressed="false">笔记</button>
-        <button data-harmony="login-phone" data-web="login" aria-pressed="false">登录</button>
+        <button data-harmony="login-phone" data-web="login" aria-pressed="false">薄荷绿登录</button>
+        <button data-harmony="login-phone-dark" data-web="login-dark" aria-pressed="false">深色登录</button>
       </nav>
     </header>
     <section aria-label="点击截图查看原图">
@@ -104,7 +105,7 @@
     buttons.forEach(button => button.addEventListener('click', () => {
       buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)))
       const { harmony: nativeView, web: webView } = button.dataset
-      document.body.classList.toggle('dark', webView === 'dark')
+      document.body.classList.toggle('dark', webView === 'dark' || webView.endsWith('-dark'))
       show(phone, '../apps/harmony/docs/preview-' + nativeView + '.jpg', '鸿蒙' + button.textContent)
       show(web, '../apps/web/docs/acornhop-' + webView + '.png', 'Web ' + button.textContent)
     }))

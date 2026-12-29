@@ -113,7 +113,7 @@ function SettingsPageInner() {
               disabled={isUploadingAvatar}
               style={[styles.cameraButton, { backgroundColor: colors.accent }]}
             >
-              <Ionicons name="camera" size={16} color="#fff" />
+              <Ionicons name="camera" size={16} color={colors.onAccent} />
             </TouchableOpacity>
           </View>
           {user?.avatarUrl && (
@@ -152,7 +152,9 @@ function SettingsPageInner() {
               disabled={isSavingNickname}
               style={[styles.saveButton, { backgroundColor: colors.accent }]}
             >
-              <Text style={styles.saveButtonText}>{isSavingNickname ? '...' : 'Save'}</Text>
+              <Text style={[styles.saveButtonText, { color: colors.onAccent }]}>
+                {isSavingNickname ? '...' : 'Save'}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -230,7 +232,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     justifyContent: 'center',
   },
-  saveButtonText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  saveButtonText: { fontSize: 14, fontWeight: '600' },
   readOnlyField: { paddingHorizontal: 12, paddingVertical: 10, borderRadius: 8 },
   readOnlyText: { fontSize: 14 },
 });

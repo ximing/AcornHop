@@ -9,9 +9,14 @@
 
   /* Backgrounds */
   --bg-primary: #f8f7f2;
+  --bg-auth: #f2fcf7;
+  --auth-primary: #a4eecb;
+  --on-auth-primary: #152d24;
+  --auth-secondary: #dcf8eb;
   --bg-surface: #ffffff;
   --bg-elevated: #e8f0e9;
   --bg-sidebar: #edf2ea;
+  --bg-header: #ffffff;
   --bg-overlay: rgba(0, 0, 0, 0.5);
 
   /* Borders */
@@ -21,13 +26,14 @@
   /* Text — Light */
   --text-primary: #20372f;
   --text-secondary: #536b60;
-  --text-muted: #65786e;
+  --text-muted: #5d7167;
+  --text-faint: #65786e;
   --text-disabled: #bdcbbf;
   --on-surface: #20372f;
 
-  /* Accent — Pine */
+  /* Accent */
   --accent: #17634f;
-  --accent-soft: rgba(23, 99, 79, 0.10);
+  --accent-soft: rgba(23, 99, 79, 0.1);
   --brand-warm: #ab471c;
 
   /* Scrollbars */
@@ -65,33 +71,37 @@
    ============================================ */
 .dark {
   /* Backgrounds */
-  --bg-primary: #14221e;
-  --bg-surface: #1e3029;
-  --bg-elevated: #293e35;
-  --bg-sidebar: #192b24;
-  --bg-header: #1e3029;
+  --bg-primary: #101010;
+  --bg-auth: #101010;
+  --auth-primary: #eaeaea;
+  --on-auth-primary: #161616;
+  --auth-secondary: #2a2a2a;
+  --bg-surface: #1c1c1c;
+  --bg-elevated: #2a2a2a;
+  --bg-sidebar: #161616;
+  --bg-header: #1c1c1c;
   --bg-overlay: rgba(0, 0, 0, 0.7);
 
   /* Borders */
-  --border-subtle: #344d41;
-  --border-focus: #87dbb4;
+  --border-subtle: #393939;
+  --border-focus: #eaeaea;
 
   /* Text — Dark */
-  --text-primary: #f6f3e9;
-  --text-secondary: #b8cbc0;
-  --text-muted: #9ab1a5;
-  --text-faint: #73897c;
-  --text-disabled: #576e62;
-  --on-surface: #f6f3e9;
+  --text-primary: #f5f5f5;
+  --text-secondary: #c2c2c2;
+  --text-muted: #a6a6a6;
+  --text-faint: #8e8e8e;
+  --text-disabled: #727272;
+  --on-surface: #f5f5f5;
 
-  /* Accent — Pine */
-  --accent: #87dbb4;
-  --accent-soft: rgba(135, 219, 180, 0.14);
+  /* Accent */
+  --accent: #eaeaea;
+  --accent-soft: rgba(255, 255, 255, 0.12);
   --brand-warm: #ffae73;
 
   /* Scrollbars */
-  --scrollbar-thumb: #537965;
-  --scrollbar-thumb-hover: #76a18d;
+  --scrollbar-thumb: #656565;
+  --scrollbar-thumb-hover: #909090;
 
   /* Semantic */
   --color-error: #f87171;
@@ -100,10 +110,10 @@
   --color-info: #60a5fa;
 
   /* Primary button */
-  --on-primary: #102e23;
-  --primary: #87dbb4;
-  --primary-hover: #a1e4c6;
-  --primary-pressed: #6ac79f;
+  --on-primary: #161616;
+  --primary: #eaeaea;
+  --primary-hover: #fafafa;
+  --primary-pressed: #cdcdcd;
 }
 
 /* ============================================

@@ -100,9 +100,9 @@ const LoginContent = observer(() => {
         <button
           type="submit"
           disabled={service.isLoading || service.isExchangingOidc}
-          className="w-full h-12 bg-[var(--primary)] text-[var(--on-primary)]
-                       rounded-xl font-medium text-sm
-                       hover:opacity-90 transition-opacity
+          className="w-full h-12 bg-[var(--auth-primary)] text-[var(--on-auth-primary)]
+                       rounded-xl font-semibold text-sm
+                       enabled:hover:brightness-95 enabled:active:brightness-90 transition-[filter]
                        disabled:opacity-70 disabled:cursor-not-allowed mt-6"
         >
           {service.isLoading ? '登录中…' : '登录'}
@@ -124,7 +124,7 @@ const LoginContent = observer(() => {
                 onClick={() => service.startOidc('/')}
                 className="w-full h-12 bg-[var(--bg-surface)] border border-[var(--border-subtle)]
                              text-[var(--text-primary)] rounded-xl font-medium text-sm
-                             hover:bg-[var(--bg-elevated)] transition-colors
+                             hover:bg-[var(--auth-secondary)] transition-colors
                              disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {service.isExchangingOidc ? '正在完成统一账号登录...' : '使用统一账号登录'}
@@ -139,7 +139,10 @@ const LoginContent = observer(() => {
 
       <p className="text-center text-sm text-[var(--text-secondary)] mt-6">
         还没有账号？{' '}
-        <Link to="/register" className="font-medium text-[var(--accent)] hover:underline">
+        <Link
+          to="/register"
+          className="font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+        >
           立即注册
         </Link>
       </p>

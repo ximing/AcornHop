@@ -185,17 +185,17 @@ export struct LoginView {
             LoadingProgress()
               .width(18)
               .height(18)
-              .color(this.palette.onAccent)
+              .color(this.palette.onAuthPrimary)
           }
           Text(this.isRegisterMode ? '注册并登录' : '登录')
             .fontSize(15)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(this.palette.onAccent)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(this.palette.onAuthPrimary)
         }
       }
       .width('100%')
       .height(46)
-      .backgroundColor(this.palette.accent)
+      .backgroundColor(this.palette.authPrimary)
       .borderRadius(10)
       .margin({ top: 4 })
       .enabled(!this.isLoading)
@@ -218,7 +218,7 @@ export struct LoginView {
       }
       .width('100%')
       .height(44)
-      .backgroundColor(this.palette.accentSoft)
+      .backgroundColor(this.palette.authSecondary)
       .borderRadius(10)
       .enabled(!this.isLoading)
       .onClick(() => {
@@ -299,7 +299,7 @@ export struct LoginView {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(this.palette.bgPrimary)
+    .backgroundColor(this.palette.bgAuth)
     .scrollBar(BarState.Off)
   }
 }

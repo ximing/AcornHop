@@ -303,7 +303,24 @@ test('ThemeTokens: resolves light, dark, and system theme preferences', () => {
   assert.equal(themeTokens.resolveThemeMode('system', true), 'dark');
   assert.equal(themeTokens.resolveThemeMode('dark', false), 'dark');
   assert.equal(themeTokens.resolvePalette('light', true).bgPrimary, '#F8F7F2');
-  assert.equal(themeTokens.resolvePalette('dark', false).bgPrimary, '#14221E');
+  assert.equal(themeTokens.resolvePalette('dark', false).bgPrimary, '#101010');
   assert.equal(themeTokens.resolvePalette('light', false).accent, '#17634F');
-  assert.equal(themeTokens.resolvePalette('system', true).onAccent, '#102E23');
+  assert.equal(themeTokens.resolvePalette('system', true).onAccent, '#161616');
+});
+
+test('Login uses a mint fill with dark ink, independently of link colors', () => {
+  const light = themeTokens.resolvePalette('light', true);
+  assert.equal(light.authPrimary, '#A4EECB');
+  assert.equal(light.onAuthPrimary, '#152D24');
+  assert.notEqual(light.authPrimary, light.accent);
+});
+
+test('Dark mode keeps the launch screen and app surfaces neutral', () => {
+  const dark = themeTokens.resolvePalette('system', true);
+  const launch = JSON.parse(fs.readFileSync(path.resolve(etsRoot, '../resources/dark/element/color.json'), 'utf8'));
+  assert.equal(launch.color.find(item => item.name === 'start_window_background').value, dark.bgPrimary);
+  for (const color of [dark.bgPrimary, dark.bgAuth, dark.bgSurface, dark.bgElevated, dark.segmentTrack,
+    dark.borderDefault, dark.borderSubtle, dark.authPrimary, dark.authSecondary, dark.textPrimary]) {
+    assert.match(color, /^#([0-9a-f]{2})\1\1$/i);
+  }
 });

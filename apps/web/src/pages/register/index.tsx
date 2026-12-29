@@ -95,9 +95,9 @@ const RegisterContent = observer(() => {
         <button
           type="submit"
           disabled={service.isLoading}
-          className="w-full h-12 bg-[var(--primary)] text-[var(--on-primary)]
-                       rounded-xl font-medium text-sm
-                       hover:opacity-90 transition-opacity
+          className="w-full h-12 bg-[var(--auth-primary)] text-[var(--on-auth-primary)]
+                       rounded-xl font-semibold text-sm
+                       enabled:hover:brightness-95 enabled:active:brightness-90 transition-[filter]
                        disabled:opacity-70 disabled:cursor-not-allowed mt-6"
         >
           {service.isLoading ? '创建中…' : '创建账号'}
@@ -111,7 +111,7 @@ const RegisterContent = observer(() => {
             onClick={() => service.startOidc()}
             className="w-full h-12 bg-[var(--bg-surface)] border border-[var(--border-subtle)]
                          text-[var(--text-primary)] rounded-xl font-medium text-sm
-                         hover:bg-[var(--bg-elevated)] transition-colors"
+                         hover:bg-[var(--auth-secondary)] transition-colors"
           >
             使用统一账号登录
           </button>
@@ -123,7 +123,10 @@ const RegisterContent = observer(() => {
 
       <p className="text-center text-sm text-[var(--text-secondary)] mt-6">
         已有账号？{' '}
-        <Link to="/login" className="font-medium text-[var(--accent)] hover:underline">
+        <Link
+          to="/login"
+          className="font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+        >
           返回登录
         </Link>
       </p>

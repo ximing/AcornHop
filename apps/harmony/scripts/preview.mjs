@@ -2,6 +2,7 @@
 // Uses an isolated temporary staging copy with synthetic demo data so production source stays clean.
 // Usage:
 //   node apps/harmony/scripts/preview.mjs          # capture all (login, transfers, notes)
+//   node apps/harmony/scripts/preview.mjs login    # light and dark sign-in screens
 //   node apps/harmony/scripts/preview.mjs notes    # capture notes previews only
 //   node apps/harmony/scripts/preview.mjs transfers
 //   node apps/harmony/scripts/preview.mjs empty    # first transfer on a narrow phone
@@ -69,13 +70,13 @@ function createStagedProject(mode) {
   const isDarkMode = mode.endsWith('-dark');
   const nowSec = Math.floor(Date.now() / 1000);
 
-  if (mode === 'login') {
+  if (mode.startsWith('login-')) {
     storeSrc = storeSrc.replace(
       'async init(context: common.Context): Promise<void> {',
       `async init(context: common.Context): Promise<void> {
     this.context = context;
     this.serverUrl = 'https://acornhop.aimo.plus';
-    this.themePreference = 'light';
+    this.themePreference = '${isDarkMode ? 'dark' : 'light'}';
     this.isReady = true;
     this.emitChange();
     if (this.isReady) {
@@ -338,18 +339,20 @@ async function captureFrame(appDir, staging, { name, width, height, dark, device
 
 async function main() {
   if (groupFilter === 'all' || groupFilter === 'login') {
-    const loginStage = createStagedProject('login');
-    try {
-      await captureFrame(loginStage.appDir, loginStage.staging, {
-        name: 'preview-login-phone',
-        width: 390,
-        height: 844,
-        dark: false,
-        device: 'phone',
-        foldable: false,
-      });
-    } finally {
-      rmSync(loginStage.staging, { recursive: true, force: true });
+    for (const dark of [false, true]) {
+      const loginStage = createStagedProject(dark ? 'login-dark' : 'login-light');
+      try {
+        await captureFrame(loginStage.appDir, loginStage.staging, {
+          name: dark ? 'preview-login-phone-dark' : 'preview-login-phone',
+          width: 390,
+          height: 844,
+          dark,
+          device: 'phone',
+          foldable: false,
+        });
+      } finally {
+        rmSync(loginStage.staging, { recursive: true, force: true });
+      }
     }
   }
 

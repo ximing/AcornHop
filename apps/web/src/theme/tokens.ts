@@ -1,9 +1,14 @@
 export const theme = {
   light: {
     bgPrimary: '#F8F7F2',
+    bgAuth: '#F2FCF7',
+    authPrimary: '#A4EECB',
+    onAuthPrimary: '#152D24',
+    authSecondary: '#DCF8EB',
     bgSurface: '#FFFFFF',
     bgElevated: '#E8F0E9',
     bgSidebar: '#EDF2EA',
+    bgHeader: '#FFFFFF',
     bgOverlay: 'rgba(0, 0, 0, 0.5)',
     primary: '#125345',
     primaryHover: '#0E493C',
@@ -16,7 +21,8 @@ export const theme = {
     brandWarm: '#AB471C',
     textPrimary: '#20372F',
     textSecondary: '#536B60',
-    textMuted: '#65786E',
+    textMuted: '#5D7167',
+    textFaint: '#65786E',
     textDisabled: '#BDCBBF',
     onSurface: '#20372F',
     borderSubtle: '#DCE5DC',
@@ -29,31 +35,35 @@ export const theme = {
     info: '#2563eb',
   },
   dark: {
-    bgPrimary: '#14221E',
-    bgSurface: '#1E3029',
-    bgElevated: '#293E35',
-    bgSidebar: '#192B24',
-    bgHeader: '#1E3029',
+    bgPrimary: '#101010',
+    bgAuth: '#101010',
+    authPrimary: '#EAEAEA',
+    onAuthPrimary: '#161616',
+    authSecondary: '#2A2A2A',
+    bgSurface: '#1C1C1C',
+    bgElevated: '#2A2A2A',
+    bgSidebar: '#161616',
+    bgHeader: '#1C1C1C',
     bgOverlay: 'rgba(0, 0, 0, 0.7)',
-    primary: '#87DBB4',
-    primaryHover: '#A1E4C6',
-    primaryPressed: '#6AC79F',
-    onPrimary: '#102E23',
-    secondary: '#B8CBC0',
-    secondaryHover: '#CFDFD5',
-    accent: '#87DBB4',
-    accentSoft: 'rgba(135, 219, 180, 0.14)',
+    primary: '#EAEAEA',
+    primaryHover: '#FAFAFA',
+    primaryPressed: '#CDCDCD',
+    onPrimary: '#161616',
+    secondary: '#C2C2C2',
+    secondaryHover: '#DEDEDE',
+    accent: '#EAEAEA',
+    accentSoft: 'rgba(255, 255, 255, 0.12)',
     brandWarm: '#FFAE73',
-    textPrimary: '#F6F3E9',
-    textSecondary: '#B8CBC0',
-    textMuted: '#9AB1A5',
-    textFaint: '#73897C',
-    textDisabled: '#576E62',
-    onSurface: '#F6F3E9',
-    borderSubtle: '#344D41',
-    borderFocus: '#87DBB4',
-    scrollbarThumb: '#537965',
-    scrollbarThumbHover: '#76A18D',
+    textPrimary: '#F5F5F5',
+    textSecondary: '#C2C2C2',
+    textMuted: '#A6A6A6',
+    textFaint: '#8E8E8E',
+    textDisabled: '#727272',
+    onSurface: '#F5F5F5',
+    borderSubtle: '#393939',
+    borderFocus: '#EAEAEA',
+    scrollbarThumb: '#656565',
+    scrollbarThumbHover: '#909090',
     success: '#73D7A1',
     warning: '#fbbf24',
     error: '#f87171',
@@ -63,10 +73,14 @@ export const theme = {
 
 export type Theme = {
   bgPrimary: string;
+  bgAuth: string;
+  authPrimary: string;
+  onAuthPrimary: string;
+  authSecondary: string;
   bgSurface: string;
   bgElevated: string;
   bgSidebar: string;
-  bgHeader?: string;
+  bgHeader: string;
   bgOverlay: string;
   primary: string;
   primaryHover: string;
@@ -80,7 +94,7 @@ export type Theme = {
   textPrimary: string;
   textSecondary: string;
   textMuted: string;
-  textFaint?: string;
+  textFaint: string;
   textDisabled: string;
   onSurface: string;
   borderSubtle: string;

@@ -7,7 +7,7 @@ interface AuthLayoutProps {
 
 export default function AuthLayout({ title, children }: AuthLayoutProps) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-[var(--bg-primary)] px-5 py-8 sm:px-10">
+    <main className="flex min-h-dvh items-center justify-center bg-[var(--bg-auth)] px-5 py-8 sm:px-10">
       <div className="grid w-full max-w-[920px] items-center justify-items-center gap-6 md:grid-cols-2 md:gap-12">
         <div className="flex w-full flex-col items-center text-center">
           <div className="relative isolate w-full">
@@ -52,7 +52,7 @@ export default function AuthLayout({ title, children }: AuthLayoutProps) {
             传文件，发文字，随手记笔记
           </p>
         </div>
-        <section className="w-full max-w-[410px] sm:rounded-[26px] sm:border sm:border-[var(--border-subtle)] sm:bg-[var(--bg-surface)] sm:p-9 sm:shadow-[0_16px_44px_-26px_rgba(14,73,60,0.2)]">
+        <section className="w-full max-w-[410px] sm:rounded-[26px] sm:border sm:border-[var(--border-subtle)] sm:bg-[var(--bg-surface)] sm:p-9 sm:shadow-[0_16px_44px_-26px_rgba(0,0,0,0.16)]">
           <h2 className="mb-5 text-[22px] font-semibold text-[var(--text-primary)] max-sm:sr-only">
             {title}
           </h2>

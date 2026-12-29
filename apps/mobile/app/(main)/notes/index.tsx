@@ -176,7 +176,7 @@ function NoteListScreenInner() {
             style={[styles.emptyButton, { backgroundColor: colors.accent }]}
             onPress={handleCreate}
           >
-            <Text style={styles.emptyButtonText}>新建笔记</Text>
+            <Text style={[styles.emptyButtonText, { color: colors.onAccent }]}>新建笔记</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 20,
   },
-  emptyButtonText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  emptyButtonText: { fontSize: 14, fontWeight: '600' },
 });
 
 export default observer(NoteListScreenInner);

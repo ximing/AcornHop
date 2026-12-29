@@ -4,8 +4,8 @@
   "description": "跨设备传文件、发文字、同步笔记",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F8F7F2",
-  "theme_color": "#125345",
+  "background_color": "#F2FCF7",
+  "theme_color": "#A4EECB",
   "icons": [
     {
       "src": "/icon-192.png",
