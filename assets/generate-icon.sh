@@ -33,7 +33,8 @@ render "${SCRIPT_DIR}/logo-dark.svg" "${SCRIPT_DIR}/logo-dark.png" 1024
 
 # 分层图标共用留有安全边距的前景，圆形裁剪时也能保留耳尖和尾巴。
 render "${SCRIPT_DIR}/adaptive-icon.svg" "${SCRIPT_DIR}/adaptive-icon.png" 1024
-magick -size 1024x1024 'xc:#125345' -strip "${SCRIPT_DIR}/app-icon-background.png"
+rsvg-convert --export-id=background -w 1024 -h 1024 "${SCRIPT_DIR}/logo.svg" \
+  -o "${SCRIPT_DIR}/app-icon-background.png"
 magick "${SCRIPT_DIR}/app-icon-background.png" "${SCRIPT_DIR}/adaptive-icon.png" \
   -compose over -composite -resize 512x512 -strip "${WEB_PUBLIC}/icon-maskable-512.png"
 
@@ -57,6 +58,7 @@ render "${SCRIPT_DIR}/app-icon.svg" "${WEB_PUBLIC}/icon-512.png" 512
 # Expo：系统图标、前景和启动图共用松鼠标志。
 render "${SCRIPT_DIR}/app-icon.svg" "${ROOT_DIR}/apps/mobile/assets/icon.png" 1024
 cp "${SCRIPT_DIR}/adaptive-icon.png" "${ROOT_DIR}/apps/mobile/assets/adaptive-icon.png"
+cp "${SCRIPT_DIR}/app-icon-background.png" "${ROOT_DIR}/apps/mobile/assets/adaptive-icon-background.png"
 render "${SCRIPT_DIR}/splash.svg" "${ROOT_DIR}/apps/mobile/assets/splash.png" 1024
 
 # Tauri：桌面、iOS 与 Android 图标由同一份 manifest 派生。
@@ -90,6 +92,9 @@ if [[ "${1:-}" != "--skip-tauri" ]]; then
     (cd "${ROOT_DIR}/apps/tauri" && "${TAURI_CLI}" icon ../../assets/tauri-icons.json)
     (cd "${ROOT_DIR}/apps/tauri" && "${TAURI_CLI}" icon "${TMP_DIR}/macos-icon.png" --output "${MACOS_ICON_DIR}")
     cp "${MACOS_ICON_DIR}/icon.icns" "${ROOT_DIR}/apps/tauri/src-tauri/icons/icon.icns"
+    # iOS 由系统裁切圆角，使用满版底图，避免四角露出纯色。
+    (cd "${ROOT_DIR}/apps/tauri" && "${TAURI_CLI}" icon ../mobile/assets/icon.png --output "${TMP_DIR}/ios-icons")
+    cp "${TMP_DIR}/ios-icons/ios/"*.png "${ROOT_DIR}/apps/tauri/src-tauri/icons/ios/"
   else
     printf '未安装 Tauri CLI，已跳过桌面端图标生成。\n' >&2
   fi

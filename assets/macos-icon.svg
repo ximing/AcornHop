@@ -1,3 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">
-  <use xlink:href="logo.svg#tile" transform="translate(64 64) scale(0.82) translate(-64 -64)"/>
+  <defs>
+    <linearGradient id="mint" xlink:href="logo.svg#mint"/>
+  </defs>
+  <g transform="translate(64 64) scale(0.82) translate(-64 -64)">
+    <use xlink:href="logo.svg#background" clip-path="url(logo.svg#rounded)"/>
+    <use xlink:href="logo.svg#squirrel"/>
+  </g>
 </svg>

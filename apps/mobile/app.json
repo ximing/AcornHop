@@ -21,7 +21,8 @@
       "versionCode": 1001200,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#125345"
+        "backgroundImage": "./assets/adaptive-icon-background.png",
+        "backgroundColor": "#A4EECB"
       },
       "package": "com.zensend.app"
     },
