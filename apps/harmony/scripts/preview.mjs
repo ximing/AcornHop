@@ -110,6 +110,16 @@ function createStagedProject(mode) {
     ];`
       : '';
 
+    const file = (id, name, size, age, mime = 'application/octet-stream') => JSON.stringify({
+      id, userId: 'u1', sourceDeviceId: 'MacBook Pro', targetDeviceId: null, status: 'completed',
+      s3Bucket: 'zen-send', s3Key: 'transfers/' + id, originalFileName: name, totalSize: size,
+      chunkCount: 1, receivedChunks: 1, contentType: mime, ttlExpiresAt: nowSec + 86400 * 30,
+      createdAt: nowSec - age,
+      items: [{
+        id: 'item-' + id, sessionId: id, type: 'file', name, mimeType: mime, size,
+        storageType: 's3', createdAt: nowSec - age,
+      }],
+    });
     const seedCode = `async init(context: common.Context): Promise<void> {
     this.context = context;
     this.serverUrl = 'https://zs.aimo.plus';
@@ -124,32 +134,7 @@ function createStagedProject(mode) {
       { id: 'd3', name: 'MacBook Pro', type: 'desktop', isOnline: true }
     ];
     this.transfers = [
-      {
-        id: 'tr-1',
-        userId: 'u1',
-        sourceDeviceId: 'MacBook Pro',
-        targetDeviceId: null,
-        status: 'completed',
-        s3Bucket: 'zen-send',
-        s3Key: 'transfers/tr-1',
-        originalFileName: 'Q4-产品架构评审.pdf',
-        totalSize: 4325376,
-        chunkCount: 1,
-        receivedChunks: 1,
-        contentType: 'application/pdf',
-        ttlExpiresAt: ${nowSec + 86400 * 30},
-        createdAt: ${nowSec - 7200},
-        items: [{
-          id: 'it-1',
-          sessionId: 'tr-1',
-          type: 'file',
-          name: 'Q4-产品架构评审.pdf',
-          mimeType: 'application/pdf',
-          size: 4325376,
-          storageType: 's3',
-          createdAt: ${nowSec - 7200}
-        }]
-      },
+      ${file('tr-1', '产品评审.pdf', 4325376, 7200, 'application/pdf')},
       {
         id: 'tr-2',
         userId: 'u1',
@@ -159,7 +144,7 @@ function createStagedProject(mode) {
         s3Bucket: '',
         s3Key: '',
         originalFileName: 'untitled',
-        totalSize: 168,
+        totalSize: 33,
         chunkCount: 0,
         receivedChunks: 0,
         contentType: 'text/plain',
@@ -171,65 +156,16 @@ function createStagedProject(mode) {
           type: 'text',
           name: null,
           mimeType: 'text/plain',
-          size: 168,
-          content: 'https://zs.aimo.plus\\n周五下午三点同步鸿蒙端折叠屏与平板大屏适配方案，确认分栏与折痕避让细节。',
+          size: 33,
+          content: '周五三点看新版设计稿。',
           storageType: 'db',
           createdAt: ${nowSec - 1800}
         }]
       },
-      {
-        id: 'tr-3',
-        userId: 'u1',
-        sourceDeviceId: 'MatePad Pro',
-        targetDeviceId: null,
-        status: 'completed',
-        s3Bucket: 'zen-send',
-        s3Key: 'transfers/tr-3',
-        originalFileName: '设计规范-SageAccent.fig',
-        totalSize: 12845056,
-        chunkCount: 3,
-        receivedChunks: 3,
-        contentType: 'application/octet-stream',
-        ttlExpiresAt: ${nowSec + 86400 * 30},
-        createdAt: ${nowSec - 420},
-        items: [{
-          id: 'it-3',
-          sessionId: 'tr-3',
-          type: 'file',
-          name: '设计规范-SageAccent.fig',
-          mimeType: 'application/octet-stream',
-          size: 12845056,
-          storageType: 's3',
-          createdAt: ${nowSec - 420}
-        }]
-      },
-      {
-        id: 'tr-4',
-        userId: 'u1',
-        sourceDeviceId: 'Mate 80 Pro Max',
-        targetDeviceId: null,
-        status: 'completed',
-        s3Bucket: '',
-        s3Key: '',
-        originalFileName: 'untitled',
-        totalSize: 92,
-        chunkCount: 0,
-        receivedChunks: 0,
-        contentType: 'text/plain',
-        ttlExpiresAt: ${nowSec + 86400 * 30},
-        createdAt: ${nowSec - 45},
-        items: [{
-          id: 'it-4',
-          sessionId: 'tr-4',
-          type: 'text',
-          name: null,
-          mimeType: 'text/plain',
-          size: 92,
-          content: 'Zen Send 鸿蒙原生版已支持直板手机、折叠屏双栏与平板三栏大屏布局。',
-          storageType: 'db',
-          createdAt: ${nowSec - 45}
-        }]
-      }
+      ${file('tr-3', '首页设计.fig', 12845056, 1200)},
+      ${file('tr-4', '版本排期.xlsx', 189440, 720, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')},
+      ${file('tr-5', '会议录音.m4a', 6815744, 420, 'audio/mp4')},
+      ${file('tr-6', '应用图标.zip', 1572864, 45, 'application/zip')}
     ];
     this.hasMoreTransfers = false;
     this.notes = [
@@ -274,8 +210,8 @@ function createStagedProject(mode) {
     indexSrc = indexSrc.replace(
       'void this.store.init(context);',
       `void this.store.init(context).then(() => {
-      if (this.store.transfers.length > 1) {
-        this.selectedTransfer = this.store.transfers[1];
+      if (this.store.transfers.length > 0) {
+        this.selectedTransfer = this.store.transfers[0];
       }
     });`
     );

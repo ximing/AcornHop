@@ -14,7 +14,6 @@ export interface ThemePalette {
   onAction: string;
   secondaryLabel: string;
   segmentTrack: string;
-  fileIcon: string;
   fileTile: string;
   accent: string;
   accentSoft: string;
@@ -30,7 +29,6 @@ export const LIGHT_PALETTE: ThemePalette = {
   onAction: '#FFFFFF',
   secondaryLabel: '#666B68',
   segmentTrack: '#EAEAE6',
-  fileIcon: '#3166AD',
   fileTile: '#EAF2FF',
   bgSurface: '#FFFFFF',
   bgElevated: '#F5F5F5',
@@ -53,7 +51,6 @@ export const DARK_PALETTE: ThemePalette = {
   onAction: '#10372C',
   secondaryLabel: '#B5B9B6',
   segmentTrack: '#303033',
-  fileIcon: '#9EC5FF',
   fileTile: '#25364C',
   bgSurface: '#242426',
   bgElevated: '#2C2C2E',

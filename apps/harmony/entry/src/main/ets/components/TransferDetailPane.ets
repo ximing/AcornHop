@@ -1,6 +1,8 @@
 import { common } from '@kit.AbilityKit';
 import { TransferItem, TransferSession } from '../model/Types';
 import { formatSize, formatRelativeTime, isImageMimeType } from '../model/Formatters';
+import { transferFileKind } from '../model/file-kind';
+import { FileIcon } from './file-icon';
 import { ThemePalette } from '../theme/ThemeTokens';
 import { AppStore } from '../services/AppStore';
 import { copyTextToClipboard, shareLocalFile, shareTextOrLink } from '../services/PlatformService';
@@ -73,8 +75,8 @@ export struct TransferDetailPane {
             this.loadingImage = false;
           }
         });
-    } else if (first.storageType === 'db' && first.content) {
-      this.imageUrl = first.content;
+    } else {
+      this.imageUrl = first.content || '';
       this.loadingImage = false;
     }
   }
@@ -283,54 +285,29 @@ export struct TransferDetailPane {
                 .fontColor(this.palette.textPrimary)
                 .copyOption(CopyOptions.LocalDevice)
                 .width('100%')
-            } else if (isImageMimeType(this.getFirstItem()!.mimeType)) {
-              if (this.loadingImage) {
-                Column() {
-                  LoadingProgress()
-                    .width(36)
-                    .height(36)
-                    .color(this.palette.accent)
-                }
-                .width('100%')
-                .height(240)
-                .justifyContent(FlexAlign.Center)
-                .alignItems(HorizontalAlign.Center)
-              } else if (this.imageUrl.length > 0) {
-                Image(this.imageUrl)
-                  .width('100%')
-                  .constraintSize({ maxHeight: this.isModal ? 320 : 480 })
-                  .objectFit(ImageFit.Contain)
-                  .borderRadius(10)
-              } else {
-                Column({ space: 8 }) {
-                  Image($r('app.media.ic_image'))
-                    .width(48)
-                    .height(48)
-                    .fillColor(this.palette.textSecondary)
-                  Text(this.getFirstItem()!.name || '图片')
-                    .fontSize(15)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor(this.palette.textPrimary)
-                  Text(formatSize(this.getFirstItem()!.size || this.transfer.totalSize))
-                    .fontSize(12)
-                    .fontColor(this.palette.textSecondary)
-                }
-                .width('100%')
-                .padding({ top: 36, bottom: 36 })
-                .alignItems(HorizontalAlign.Center)
+            } else if (this.loadingImage) {
+              Column() {
+                LoadingProgress()
+                  .width(36)
+                  .height(36)
+                  .color(this.palette.accent)
               }
+              .width('100%')
+              .height(240)
+              .justifyContent(FlexAlign.Center)
+              .alignItems(HorizontalAlign.Center)
+            } else if (this.imageUrl.length > 0) {
+              Image(this.imageUrl)
+                .width('100%')
+                .constraintSize({ maxHeight: this.isModal ? 320 : 480 })
+                .objectFit(ImageFit.Contain)
+                .borderRadius(10)
+                .onError(() => {
+                  this.imageUrl = '';
+                })
             } else {
               Column({ space: 10 }) {
-                Stack() {
-                  Image($r('app.media.ic_file'))
-                    .width(36)
-                    .height(36)
-                    .fillColor(this.palette.accent)
-                }
-                .width(72)
-                .height(72)
-                .borderRadius(16)
-                .backgroundColor(this.palette.accentSoft)
+                FileIcon({ kind: transferFileKind(this.transfer), iconSize: 72 })
 
                 Text(this.getFirstItem()!.name || this.transfer.originalFileName || '文件')
                   .fontSize(16)

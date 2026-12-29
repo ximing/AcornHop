@@ -1,4 +1,5 @@
 import { TransferItem, TransferSession } from '../model/Types';
+import { transferFileKind } from '../model/file-kind';
 import {
   formatSize,
   formatRelativeTime,
@@ -8,6 +9,7 @@ import {
 import { ThemePalette } from '../theme/ThemeTokens';
 import { AppStore } from '../services/AppStore';
 import { copyTextToClipboard } from '../services/PlatformService';
+import { FileIcon } from './file-icon';
 
 @Component
 export struct TransferCard {
@@ -93,31 +95,30 @@ export struct TransferCard {
 
   @Builder
   private TypeIcon() {
-    Stack() {
-      if (this.thumbnailUrl.length > 0) {
-        Image(this.thumbnailUrl)
-          .width(this.compact ? 36 : 44)
-          .height(this.compact ? 36 : 44)
-          .objectFit(ImageFit.Cover)
-          .onError(() => {
-            this.thumbnailUrl = '';
-          })
-      } else if (this.isText()) {
+    if (this.thumbnailUrl.length > 0) {
+      Image(this.thumbnailUrl)
+        .width(this.compact ? 36 : 44)
+        .height(this.compact ? 36 : 44)
+        .objectFit(ImageFit.Cover)
+        .borderRadius(this.compact ? 12 : 14)
+        .backgroundColor(this.palette.fileTile)
+        .clip(true)
+        .onError(() => {
+          this.thumbnailUrl = '';
+        })
+    } else if (this.isText()) {
+      Stack() {
         SymbolGlyph($r('sys.symbol.text_alignleft'))
           .fontSize(this.compact ? 20 : 24)
           .fontColor([this.palette.action])
-      } else {
-        SymbolGlyph(isImageMimeType(this.getFirstItem()?.mimeType)
-          ? $r('sys.symbol.picture_fill') : $r('sys.symbol.doc_text_fill'))
-          .fontSize(this.compact ? 20 : 24)
-          .fontColor([this.palette.fileIcon])
       }
+      .width(this.compact ? 36 : 44)
+      .height(this.compact ? 36 : 44)
+      .borderRadius(this.compact ? 12 : 14)
+      .backgroundColor(this.palette.accentSoft)
+    } else {
+      FileIcon({ kind: transferFileKind(this.transfer), iconSize: this.compact ? 36 : 44 })
     }
-    .width(this.compact ? 36 : 44)
-    .height(this.compact ? 36 : 44)
-    .borderRadius(this.compact ? 12 : 14)
-    .backgroundColor(this.isText() ? this.palette.accentSoft : this.palette.fileTile)
-    .clip(true)
   }
 
   @Builder

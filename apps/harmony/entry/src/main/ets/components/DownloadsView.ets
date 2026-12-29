@@ -1,6 +1,8 @@
 import { common } from '@kit.AbilityKit';
 import { DownloadProgress } from '../model/Types';
 import { formatSize } from '../model/Formatters';
+import { transferFileKind } from '../model/file-kind';
+import { FileIcon } from './file-icon';
 import { ThemePalette } from '../theme/ThemeTokens';
 import { AppStore } from '../services/AppStore';
 import {
@@ -107,10 +109,7 @@ export struct DownloadsView {
   private DownloadRow(item: DownloadProgress) {
     Column({ space: 12 }) {
       Row({ space: 12 }) {
-        SymbolGlyph(item.status === 'completed' ? $r('sys.symbol.checkmark_circle_fill')
-          : item.status === 'failed' ? $r('sys.symbol.arrow_clockwise') : $r('sys.symbol.arrow_down_circle'))
-          .fontSize(26)
-          .fontColor([item.status === 'failed' ? this.palette.danger : this.palette.action])
+        FileIcon({ kind: transferFileKind(item.transfer), iconSize: 40 })
         Column({ space: 5 }) {
           Text(this.getFileName(item))
             .fontSize(16)
@@ -118,10 +117,16 @@ export struct DownloadsView {
             .fontColor(this.palette.textPrimary)
             .maxLines(2)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text(item.status === 'downloading' ? '下载中 · ' + item.progress + '%'
-            : item.status === 'completed' ? '下载完成 · ' + formatSize(item.transfer.totalSize) : '下载失败')
-            .fontSize(13)
-            .fontColor(this.palette.secondaryLabel)
+          Row({ space: 4 }) {
+            SymbolGlyph(item.status === 'completed' ? $r('sys.symbol.checkmark_circle_fill')
+              : item.status === 'failed' ? $r('sys.symbol.arrow_clockwise') : $r('sys.symbol.arrow_down_circle'))
+              .fontSize(14)
+              .fontColor([item.status === 'failed' ? this.palette.danger : this.palette.action])
+            Text(item.status === 'downloading' ? '下载中 · ' + item.progress + '%'
+              : item.status === 'completed' ? '下载完成 · ' + formatSize(item.transfer.totalSize) : '下载失败')
+              .fontSize(13)
+              .fontColor(this.palette.secondaryLabel)
+          }
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)

@@ -5,6 +5,7 @@ import {
   UploadProgress,
 } from '../model/Types';
 import { countNewTransfers, filterTransfers, formatEta, formatSize } from '../model/Formatters';
+import { fileKindForName } from '../model/file-kind';
 import { ThemePalette } from '../theme/ThemeTokens';
 import { AppStore } from '../services/AppStore';
 import {
@@ -14,6 +15,7 @@ import {
   readTextFromClipboard,
 } from '../services/PlatformService';
 import { TransferCard } from './TransferCard';
+import { FileIcon } from './file-icon';
 
 interface FilterOption {
   label: string;
@@ -263,7 +265,8 @@ export struct TransferFeedPane {
           this.uploadProgress,
           (p: UploadProgress) => {
             ListItem() {
-              Row({ space: 12 }) {
+              Row({ space: this.compactCards ? 8 : 12 }) {
+                FileIcon({ kind: fileKindForName(p.fileName), iconSize: 32 })
                 Column({ space: 3 }) {
                   Text(p.fileName)
                     .fontSize(14)
@@ -315,7 +318,7 @@ export struct TransferFeedPane {
 
                   if (p.status === 'uploading') {
                     Progress({ value: p.progress, total: 100, type: ProgressType.Linear })
-                      .width(64)
+                      .width(this.compactCards ? 44 : 64)
                       .height(4)
                       .color(this.palette.accent)
                       .backgroundColor(this.palette.bgElevated)

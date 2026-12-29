@@ -52,6 +52,7 @@ function loadEtsModule(relPath) {
 
 const viewport = loadEtsModule('model/Viewport.ets');
 const formatters = loadEtsModule('model/Formatters.ets');
+const { fileKindForName, transferFileKind } = loadEtsModule('model/file-kind.ets');
 const editor = loadEtsModule('model/note-editor-bridge.ets');
 const qrParser = loadEtsModule('model/QrParser.ets');
 const socketProtocol = loadEtsModule('model/SocketProtocol.ets');
@@ -209,6 +210,39 @@ test('Note editor: theme and full-text match survive the jump from search', () =
   assert.equal(params.get('q'), '文本 & 照片');
   assert.equal(params.get('start'), '0');
   assert.equal(params.get('end'), '7');
+});
+
+test('File icons: use the last extension consistently for uploads and generic transfers', () => {
+  const cases = {
+    '图像.HEIC': 'image', '剪辑.MOV': 'video', '录音.m4a': 'audio', '评审.v2.PDF ': 'pdf',
+    '方案.docx': 'document', '预算.XLSX': 'spreadsheet', '统计.csv': 'spreadsheet', '周会.ppt': 'presentation',
+    'readme.txt': 'text', 'notes.md': 'markdown', 'debug.log': 'log', 'Index.ets': 'code', 'app.json5': 'code',
+    'page.htm': 'html', 'data.xml': 'xml', '原型.fig': 'design', '书.epub': 'ebook', '名片.vcf': 'contact',
+    '收件.eml': 'mail', '附件.zip': 'zip', '备份.7Z': '7z', '书稿.rar': 'rar', '源代码.tar.gz': 'archive',
+    '应用.hap': 'package', 'app.apk': 'package', 'data.unknown': 'unknown', 'README': 'unknown',
+    '.ts': 'unknown', 'no-suffix.': 'unknown',
+  };
+  for (const [name, kind] of Object.entries(cases)) {
+    assert.equal(fileKindForName(name), kind, name);
+    assert.equal(transferFileKind({ items: [{ name, mimeType: 'application/octet-stream' }] }), kind, name);
+  }
+});
+
+test('File icons: handle MIME parameters and incomplete transfer records', () => {
+  for (const [mimeType, kind] of [
+    [' IMAGE/JPEG ', 'image'], ['video/webm', 'video'], ['audio/opus', 'audio'],
+    ['application/pdf', 'pdf'], ['text/plain; charset=utf-8', 'text'], ['text/csv', 'spreadsheet'],
+    ['application/json', 'code'], ['application/x-7z-compressed', '7z'],
+    ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'presentation'],
+  ]) {
+    assert.equal(transferFileKind({ items: [{ name: null, mimeType }] }), kind, mimeType);
+    assert.equal(transferFileKind({ contentType: mimeType }), kind, mimeType);
+  }
+  assert.equal(transferFileKind({ originalFileName: '报表.xls', items: [{ name: null }] }), 'spreadsheet');
+  assert.equal(transferFileKind({ items: [{ mimeType: 'application/octet-stream' }], contentType: 'audio/wav' }), 'audio');
+  assert.equal(transferFileKind({ items: [{ name: '笔记.md', mimeType: 'text/plain' }] }), 'markdown');
+  assert.equal(transferFileKind({ items: [{ name: 'app.hap', mimeType: 'application/zip' }] }), 'package');
+  assert.equal(transferFileKind({ items: [] }), 'unknown');
 });
 
 test('Transfers: history pagination and other filters do not count as newly received files', () => {
