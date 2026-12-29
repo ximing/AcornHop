@@ -9,6 +9,8 @@ on:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_DOWNLOAD_BASE: https://acornhop.aimo.plus/downloads/android
     permissions:
       contents: write
 
@@ -43,16 +45,17 @@ jobs:
       - name: 🔧 Prepare update config
         env:
           MINIO_ENDPOINT: ${{ secrets.MINIO_ENDPOINT }}
-          MINIO_BUCKET: ${{ secrets.MINIO_BUCKET }}
         run: |
           ENDPOINT_HOST="${MINIO_ENDPOINT#http://}"
           ENDPOINT_HOST="${ENDPOINT_HOST#https://}"
           ENDPOINT_HOST="${ENDPOINT_HOST%/}"
-          LATEST_JSON_URL="https://${ENDPOINT_HOST}/${MINIO_BUCKET}/latest.json"
+          LATEST_JSON_URL="${ANDROID_DOWNLOAD_BASE}/latest.json"
 
-          echo "ENDPOINT_HOST=$ENDPOINT_HOST" >> $GITHUB_ENV
-          echo "LATEST_JSON_URL=$LATEST_JSON_URL" >> $GITHUB_ENV
-          echo "EXPO_PUBLIC_LATEST_JSON_URL=$LATEST_JSON_URL" >> $GITHUB_ENV
+          {
+            echo "ENDPOINT_HOST=$ENDPOINT_HOST"
+            echo "LATEST_JSON_URL=$LATEST_JSON_URL"
+            echo "EXPO_PUBLIC_LATEST_JSON_URL=$LATEST_JSON_URL"
+          } >> "$GITHUB_ENV"
           echo "✅ Update manifest URL: $LATEST_JSON_URL"
 
       - name: 🔧 Prebuild Android (generate native project)
@@ -91,14 +94,16 @@ jobs:
         id: version
         run: |
           VERSION=$(node -p "require('./apps/mobile/package.json').version")
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "tag=v$VERSION-${{ github.run_number }}" >> $GITHUB_OUTPUT
+          {
+            echo "version=$VERSION"
+            echo "tag=v$VERSION-${{ github.run_number }}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: 🔍 Locate APK
         id: apk
         run: |
           APK_PATH=$(find apps/mobile/android/app/build/outputs/apk/release -name "*.apk" | head -1)
-          echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
+          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
           echo "Found APK: $APK_PATH"
           ls -lh "$APK_PATH"
 
@@ -111,14 +116,12 @@ jobs:
           ls -lh app-release.apk
 
       - name: 📄 Generate latest.json
-        env:
-          MINIO_BUCKET: ${{ secrets.MINIO_BUCKET }}
         run: |
           VERSION=$(node -p "require('./apps/mobile/package.json').version")
           BUILD_NUM=${{ github.run_number }}
-          CREATE_TIME=$(date +%s%3N)
+          CREATE_TIME=$(node -p "Date.now()")
           APK_PATH="${VERSION}-${BUILD_NUM}/app-release.apk"
-          DOWNLOAD_URL="https://${ENDPOINT_HOST}/${MINIO_BUCKET}/${APK_PATH}"
+          DOWNLOAD_URL="${ANDROID_DOWNLOAD_BASE}/${VERSION}-${BUILD_NUM}/AcornHop.apk"
           cat > latest.json <<EOF
           {"version":"$VERSION","buildNumber":"$BUILD_NUM","releaseDate":$CREATE_TIME,"path":"$APK_PATH","downloadUrl":"$DOWNLOAD_URL"}
           EOF
@@ -161,7 +164,7 @@ jobs:
           echo "✅ Uploaded to MinIO:"
           echo "   - ${DIST_DIR}/app-release.apk"
           echo "   - latest.json"
-          echo "   URL(path-style): ${ENDPOINT_URL}/${MINIO_BUCKET}/${DIST_DIR}/app-release.apk"
+          echo "   APK: ${ANDROID_DOWNLOAD_BASE}/${DIST_DIR}/AcornHop.apk"
           echo "   latest.json: ${LATEST_JSON_URL}"
 
       - name: 🧹 Clean up keystore
