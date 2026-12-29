@@ -1,50 +1,50 @@
 import { observer, useService } from '@rabjs/react';
-import { HomeService, type TransferFilter } from '../../pages/home/home.service';
+import { CalendarDays, ChevronDown } from 'lucide-react';
+import { HomeService } from '../../pages/home/home.service';
+import type { TransferFilter, TimeFilter } from '../../pages/home/transfer-view';
 
-const FILTERS: { label: string; value: TransferFilter }[] = [
-  { label: '全部', value: 'all' },
-  { label: '文件', value: 'file' },
-  { label: '文字', value: 'text' },
+const filters: [TransferFilter, string][] = [
+  ['all', '全部'],
+  ['file', '文件'],
+  ['image', '图片'],
+  ['text', '文字'],
 ];
 
-function FilterTabsInner() {
-  const homeService = useService(HomeService);
-
+function FilterTabs() {
+  const store = useService(HomeService);
   return (
-    <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3 px-5 md:px-6">
-      <div className="flex items-center gap-2.5">
-        <h2 className="text-sm font-semibold text-[var(--text-primary)]">传输记录</h2>
-        <span className="rounded-full bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--text-secondary)]">
-          {homeService.filteredTransfers.length}
-        </span>
+    <div className="record-tools">
+      <h2>
+        传输记录<span>{store.filteredTransfers.length}</span>
+      </h2>
+      <div className="type-filters" role="group" aria-label="筛选传输记录">
+        {filters.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={store.filter === key}
+            onClick={() => store.setTypeFilter(key)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
-
-      <div
-        className="inline-flex rounded-[11px] bg-[var(--bg-elevated)] p-1"
-        role="group"
-        aria-label="筛选传输记录"
-      >
-        {FILTERS.map((filter) => {
-          const isActive = homeService.filter === filter.value;
-          return (
-            <button
-              key={filter.value}
-              type="button"
-              onClick={() => homeService.setTypeFilter(filter.value)}
-              aria-pressed={isActive}
-              className={`h-7 rounded-[8px] px-3.5 text-xs transition-all ${
-                isActive
-                  ? 'bg-[var(--bg-surface)] font-medium text-[var(--text-primary)] shadow-[0_1px_3px_rgba(44,44,44,0.08)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {filter.label}
-            </button>
-          );
-        })}
+      <div className="time-filter">
+        <CalendarDays size={15} />
+        <select
+          aria-label="时间范围"
+          value={store.timeFilter}
+          onChange={(e) => store.setTimeFilter(e.target.value as TimeFilter)}
+        >
+          <option value="all">全部时间</option>
+          <option value="today">今天</option>
+          <option value="week">近 7 天</option>
+          <option value="month">近 30 天</option>
+        </select>
+        <ChevronDown size={14} />
       </div>
     </div>
   );
 }
 
-export default observer(FilterTabsInner);
+export default observer(FilterTabs);

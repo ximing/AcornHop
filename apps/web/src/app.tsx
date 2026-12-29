@@ -7,6 +7,7 @@ import LoginPage from './pages/login';
 import RegisterPage from './pages/register';
 import SetupPage from './pages/setup';
 import SettingsPage from './pages/settings';
+import DevicesPage from './pages/devices';
 import SearchPage from './pages/search';
 import NotesPage from './pages/notes';
 import SharedNotePage from './pages/shared-note';
@@ -34,7 +35,7 @@ function App() {
           </Route>
 
           {/* Redirect old /devices to settings with devices tab */}
-          <Route path="/devices" element={<Navigate to="/settings" state={{ activeTab: 'devices' }} replace />} />
+          <Route path="/devices" element={<DevicesPage />} />
 
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />

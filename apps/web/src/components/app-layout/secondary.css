@@ -1,0 +1,284 @@
+.secondary-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 24px;
+}
+.secondary-page .page-title {
+  padding-inline: 0;
+}
+.note-search-trigger {
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--wash);
+}
+.note-search-trigger kbd {
+  margin-left: 26px;
+}
+.note-library {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.note-rows {
+  overflow-y: auto;
+}
+.note-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 25%) 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  min-height: 59px;
+  border-bottom: 1px solid var(--line);
+}
+.note-line:last-child {
+  border-bottom: 0;
+}
+.note-line a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 0;
+  font-weight: 500;
+  min-width: 0;
+}
+.note-line a span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.note-line a svg {
+  color: var(--accent);
+}
+.note-line time,
+.note-labels {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.note-line .work-icon,
+.note-line span:last-child {
+  justify-self: end;
+}
+.note-line .work-icon:hover,
+.device-line .work-icon:hover {
+  color: var(--color-error);
+}
+.note-line:not(.note-labels):hover {
+  background: var(--hover);
+}
+.note-labels {
+  min-height: 43px;
+  background: var(--wash);
+}
+.note-labels span:last-child {
+  padding-right: 4px;
+}
+.workspace .note-toolbar {
+  padding: 0 20px;
+  height: 65px;
+}
+.workspace .note-toolbar [title='重命名笔记'] {
+  font-size: 16px;
+  font-weight: 600;
+}
+.workspace .note-toolbar [aria-label='返回笔记列表'] {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  width: 34px;
+  height: 34px;
+  margin-right: 6px;
+}
+.settings-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  flex: none;
+}
+.settings-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+}
+.settings-tabs a[aria-current='page'] {
+  font-weight: 600;
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.settings-tabs a:hover {
+  color: var(--accent);
+}
+.settings-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.settings-content h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.account-settings,
+.appearance,
+.device-list {
+  max-width: 840px;
+  padding-top: 28px;
+}
+.account-settings {
+  max-width: 560px;
+}
+.account-settings label {
+  font-size: 14px;
+}
+.account-avatar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.account-avatar input[type='file'] {
+  display: none;
+}
+.appearance > div {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.appearance .work-button {
+  padding: 0 20px;
+  height: 48px;
+}
+.appearance .work-button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.device-list header,
+.device-line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.device-list header {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.device-list header button {
+  height: 34px;
+  font-size: 13px;
+}
+.device-line {
+  padding-block: 17px;
+  border-bottom: 1px solid var(--line);
+}
+.device-line > span:first-child {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.device-line div {
+  flex: 1;
+  min-width: 0;
+}
+.device-line strong {
+  display: block;
+  font-weight: 500;
+}
+.device-line small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.device-line .online,
+.device-line .offline {
+  color: var(--text-muted);
+  font-size: 13px;
+  flex: none;
+}
+.device-line .online {
+  color: var(--color-success);
+}
+@media (max-width: 920px) {
+  .note-search-trigger kbd {
+    display: none;
+  }
+  .workspace .note-count {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .workspace .note-toolbar {
+    padding-inline: 10px;
+  }
+  .workspace .note-toolbar [title='重命名笔记'] {
+    font-size: 14px;
+  }
+  .note-search-trigger span {
+    display: none;
+  }
+  .note-search-trigger {
+    padding-inline: 10px;
+  }
+  .secondary-page .page-title {
+    gap: 9px;
+  }
+  .secondary-page .page-title h1 {
+    font-size: 20px;
+  }
+  .note-line {
+    padding: 0 10px;
+    grid-template-columns: minmax(0, 1fr) 32px;
+    gap: 4px 8px;
+  }
+  .note-line a {
+    padding: 12px 0 0;
+    gap: 6px;
+  }
+  .note-line time {
+    grid-area: 2/1;
+    padding: 0 0 12px 24px;
+    font-size: 12px;
+  }
+  .note-line button {
+    grid-area: 1/2/3/3;
+  }
+  .note-labels span:nth-child(2) {
+    display: none;
+  }
+  .settings-tabs {
+    gap: 15px;
+  }
+  .settings-tabs a {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .account-settings,
+  .appearance,
+  .device-list {
+    padding-top: 16px;
+  }
+  .device-line {
+    gap: 8px;
+  }
+}

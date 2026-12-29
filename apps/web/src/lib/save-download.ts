@@ -3,6 +3,7 @@ import { getZenBridge } from './zen-bridge';
 export interface SaveDownloadTarget {
   id: string;
   originalFileName?: string | null;
+  inlineText?: string;
 }
 
 const inFlight = new Set<string>();
@@ -20,7 +21,7 @@ function basename(fileName: string): string {
 export function saveWithAttachmentUrl(url: string, fileName: string): void {
   const bridge = getZenBridge();
   const desktop = Boolean(bridge.isDesktop || bridge.isElectron);
-  if (desktop) {
+  if (desktop && !url.startsWith('blob:')) {
     // Keep the app page in place. The desktop shell saves this attachment.
     const iframe = document.createElement('iframe');
     iframe.title = fileName;
@@ -46,17 +47,30 @@ export async function downloadTransferFile(
   getUrl: (id: string) => Promise<string>,
   notify: (message: string, type: 'success' | 'error') => void,
   save: (url: string, fileName: string) => void = saveWithAttachmentUrl
-): Promise<void> {
-  if (inFlight.has(transfer.id)) return;
+): Promise<'requested' | 'failed' | 'pending'> {
+  if (inFlight.has(transfer.id)) return 'pending';
   inFlight.add(transfer.id);
+  let localUrl: string | undefined;
   try {
-    const url = await getUrl(transfer.id);
+    // Small text files and messages are stored inline and have no S3 attachment.
+    if (transfer.inlineText !== undefined) {
+      localUrl = URL.createObjectURL(
+        new Blob([transfer.inlineText], { type: 'text/plain;charset=utf-8' })
+      );
+    }
+    const url = localUrl ?? (await getUrl(transfer.id));
     if (!url) throw new Error('missing download url');
     save(url, basename(transfer.originalFileName || 'download'));
+    return 'requested';
   } catch (error) {
     console.error('Download failed:', error);
     notify('下载失败，请重试', 'error');
+    return 'failed';
   } finally {
+    if (localUrl) {
+      const url = localUrl;
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    }
     inFlight.delete(transfer.id);
   }
 }

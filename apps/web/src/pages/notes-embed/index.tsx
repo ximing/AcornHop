@@ -30,7 +30,6 @@ function NoteEmbedPage() {
   const { setMode } = useTheme();
 
   // Sync theme & auth init — runs once on mount; token params are static for this WebView's lifetime
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const themeParam = searchParams.get('theme');
     if (themeParam === 'light' || themeParam === 'dark') {

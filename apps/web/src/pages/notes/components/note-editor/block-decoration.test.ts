@@ -8,7 +8,6 @@ import {
   blockAtomicRanges,
   preventSelectionBeforeFirstBlock,
   copiedHighlightState,
-  copiedHighlightPlugin,
   blockCopiedEffect,
   clearCopiedEffect,
 } from './block-decoration';

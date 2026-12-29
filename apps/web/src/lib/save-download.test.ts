@@ -4,7 +4,7 @@ import { downloadTransferFile } from './save-download';
 
 test('download opens the attachment url and keeps only the file name', async () => {
   const opened: string[] = [];
-  await downloadTransferFile(
+  const result = await downloadTransferFile(
     { id: 't1', originalFileName: 'docs/季度报告.txt' },
     async (id) => {
       assert.equal(id, 't1');
@@ -18,12 +18,13 @@ test('download opens the attachment url and keeps only the file name', async () 
     }
   );
 
+  assert.equal(result, 'requested');
   assert.deepEqual(opened, ['季度报告.txt|https://files.example/report']);
 });
 
 test('download reports a failure when the url cannot be created', async () => {
   const messages: string[] = [];
-  await downloadTransferFile(
+  const result = await downloadTransferFile(
     { id: 't2', originalFileName: 'a.txt' },
     async () => {
       throw new Error('offline');
@@ -36,6 +37,7 @@ test('download reports a failure when the url cannot be created', async () => {
     }
   );
 
+  assert.equal(result, 'failed');
   assert.deepEqual(messages, ['error:下载失败，请重试']);
 });
 
@@ -67,6 +69,6 @@ test('a second click while the first request is in flight is ignored', async () 
   );
 
   release?.();
-  await Promise.all([first, second]);
+  assert.deepEqual(await Promise.all([first, second]), ['requested', 'pending']);
   assert.equal(calls, 1);
 });

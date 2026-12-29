@@ -1,4 +1,4 @@
-import { StateField, type EditorState, Transaction } from '@codemirror/state';
+import { StateField, type EditorState } from '@codemirror/state';
 import { syntaxTree, syntaxTreeAvailable } from '@codemirror/language';
 import { IterMode } from '@lezer/common';
 import { Note, Document, NoteDelimiter } from './lang-heynote/parser.terms';

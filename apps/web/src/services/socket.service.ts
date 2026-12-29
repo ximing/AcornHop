@@ -1,6 +1,7 @@
 import { Service } from '@rabjs/react';
 import { io, Socket } from 'socket.io-client';
 import { getSocketUrl, getApiBaseUrl } from '../lib/env';
+import { webDeviceId } from '../lib/web-device-id';
 import { AuthService } from './auth.service';
 import type { Device } from '@zen-send/shared';
 
@@ -11,7 +12,7 @@ type TransferCompleteListener = (data: { sessionId: string }) => void;
 type ConnectListener = () => void;
 
 export class SocketService extends Service {
-  readonly instanceId: string = crypto.randomUUID();
+  private instanceId = webDeviceId(crypto.randomUUID());
   private readonly _instanceTime: string = new Date().toLocaleTimeString();
   private _socket: Socket | null = null;
   private _shareToken?: string;
@@ -79,9 +80,15 @@ export class SocketService extends Service {
       this.isConnected = false;
     });
 
-    this._socket.on('device:list', (data: { devices: Device[] }) => {
+    this._socket.on('device:list', (data: { devices: Array<Device & { lastSeen?: number }> }) => {
+      // The socket stream calls the HTTP lastSeenAt field "lastSeen".
+      const devices = data.devices.map((item) => ({
+        ...item,
+        lastSeenAt: item.lastSeenAt ?? item.lastSeen ?? 0,
+        isOnline: Number(item.isOnline),
+      }));
       for (const listener of this.deviceListListeners) {
-        listener(data.devices);
+        listener(devices);
       }
     });
 
@@ -108,6 +115,7 @@ export class SocketService extends Service {
     this._socket?.disconnect();
     this._socket = null;
     this._shareToken = undefined;
+    this.instanceId = webDeviceId(crypto.randomUUID());
     this.isConnected = false;
   }
 
@@ -120,8 +128,8 @@ export class SocketService extends Service {
     });
   }
 
-  private getDeviceId(): string {
-    return 'web-' + this.instanceId;
+  getDeviceId(): string {
+    return this.instanceId;
   }
 
   private getDeviceName(): string {

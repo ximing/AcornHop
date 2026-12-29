@@ -1,80 +1,116 @@
+import { useEffect, useRef } from 'react';
 import { observer, useService } from '@rabjs/react';
 import { useLocation } from 'react-router-dom';
-import { Menu, Search, Download } from 'lucide-react';
+import { ArrowDownUp, Menu, Search, X } from 'lucide-react';
 import { SocketService } from '../../services/socket.service';
+import { HomeService } from '../../pages/home/home.service';
 import BrandLogo from '../brand-logo';
 
-interface HeaderProps {
+interface Props {
+  home: boolean;
   onMenuPress?: () => void;
-  onSearchPress: () => void;
-  onDownloadPress?: () => void;
+  onTasks: () => void;
 }
 
-function HeaderInner({ onMenuPress, onSearchPress, onDownloadPress }: HeaderProps) {
-  const socketService = useService(SocketService);
+function Header({ home, onMenuPress, onTasks }: Props) {
+  const socket = useService(SocketService);
+  const store = useService(HomeService);
+  const input = useRef<HTMLInputElement>(null);
   const location = useLocation();
-  const pageTitle = location.pathname === '/search' ? '搜索' : '文件传输';
+  const count = store.uploadingFiles.filter(
+    (file) => file.status === 'uploading' || file.status === 'pending'
+  ).length;
+  useEffect(() => {
+    if (!home) return;
+    if (location.pathname === '/search') input.current?.focus();
+    const focusSearch = (event: KeyboardEvent) => {
+      if (
+        event.key !== '/' ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.isComposing ||
+        (event.target instanceof Element &&
+          event.target.closest('input,textarea,select,[contenteditable=true]')) ||
+        document.querySelector('dialog[open],[role="dialog"]:not([aria-hidden="true"]),[role=menu]')
+      )
+        return;
+      event.preventDefault();
+      input.current?.focus();
+      input.current?.select();
+    };
+    window.addEventListener('keydown', focusSearch);
+    return () => window.removeEventListener('keydown', focusSearch);
+  }, [home, location.pathname]);
 
   return (
-    <header className="relative flex h-16 shrink-0 items-center justify-between border-b border-[var(--border-subtle)]/70 bg-[var(--bg-surface)] px-4">
-      <div className="flex items-center gap-2">
-        {onMenuPress ? (
-          <button
-            type="button"
-            onClick={onMenuPress}
-            className="flex h-10 w-10 items-center justify-center rounded-[10px] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
-            aria-label="打开菜单"
-          >
-            <Menu size={22} />
-          </button>
-        ) : (
-          <div>
-            <div className="text-sm font-medium text-[var(--text-primary)]">{pageTitle}</div>
-            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  socketService.isConnected
-                    ? 'bg-[var(--color-success)]'
-                    : 'bg-[var(--color-error)]'
-                }`}
-              />
-              {socketService.isConnected ? '已连接' : '未连接'}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {onMenuPress && (
-        <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2">
-          <BrandLogo size={28} className="shrink-0" />
-          <span className="text-base font-bold text-[var(--text-primary)]">搬栗鼠</span>
+    <header className="work-header">
+      {onMenuPress ? (
+        <button type="button" className="work-icon" aria-label="打开菜单" onClick={onMenuPress}>
+          <Menu size={21} />
+        </button>
+      ) : (
+        <div className="page-heading">
+          <h1>文件传输</h1>
+          <span className={socket.isConnected ? 'online' : ''}>
+            {socket.isConnected ? '已连接' : '未连接'}
+          </span>
         </div>
       )}
-
-      <div className="flex items-center gap-1">
-        {onDownloadPress && (
-          <button
-            type="button"
-            onClick={onDownloadPress}
-            className="flex h-10 w-10 items-center justify-center rounded-[10px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-            aria-label="下载记录"
-            title="下载记录"
-          >
-            <Download size={19} />
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={onSearchPress}
-          className="flex h-10 w-10 items-center justify-center rounded-[10px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-          aria-label="搜索"
-          title="搜索"
-        >
-          <Search size={19} />
-        </button>
-      </div>
+      {onMenuPress && !home && (
+        <div className="mobile-brand">
+          <BrandLogo size={28} />
+          搬栗鼠
+        </div>
+      )}
+      {home && (
+        <label className="work-search">
+          <Search size={17} />
+          <input
+            ref={input}
+            type="text"
+            value={store.searchQuery}
+            onChange={(e) => store.setSearchQuery(e.target.value)}
+            aria-label="搜索传输记录"
+            placeholder="搜索文件名或文字"
+            autoComplete="off"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                if (store.searchQuery) store.setSearchQuery('');
+                else e.currentTarget.blur();
+              }
+            }}
+          />
+          {store.searchQuery ? (
+            <button
+              type="button"
+              aria-label="清空搜索"
+              onClick={() => {
+                store.setSearchQuery('');
+                input.current?.focus();
+              }}
+            >
+              <X size={15} />
+            </button>
+          ) : (
+            <kbd>/</kbd>
+          )}
+        </label>
+      )}
+      <button
+        type="button"
+        className="work-button task-button"
+        aria-label="传输任务"
+        title="传输任务"
+        onClick={onTasks}
+      >
+        <ArrowDownUp size={16} />
+        <span>传输任务</span>
+        {count > 0 && <b>{count}</b>}
+      </button>
     </header>
   );
 }
 
-export default observer(HeaderInner);
+export default observer(Header);

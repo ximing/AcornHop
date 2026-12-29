@@ -5,7 +5,6 @@ import {
   RangeSetBuilder,
   StateEffect,
   StateField,
-  type EditorState,
 } from '@codemirror/state';
 import { selectAll as defaultSelectAll } from '@codemirror/commands';
 import {
@@ -13,7 +12,6 @@ import {
   getActiveBlock,
   getBlockDelimiter,
   DEFAULT_BLOCK_LANGUAGE,
-  type Block,
 } from './block-state';
 import { blockCopiedEffect, clearCopiedEffect } from './block-decoration';
 import { LANGUAGES as EAGER_LANGUAGES, LAZY_LANGUAGES } from './languages';
@@ -146,22 +144,6 @@ function addNewBlockAfterCurrent(view: EditorView): boolean {
 
   const delimText = getBlockDelimiter(DEFAULT_BLOCK_LANGUAGE);
   const insertPos = block.content.to;
-
-  view.dispatch({
-    changes: { from: insertPos, insert: delimText },
-    selection: { anchor: insertPos + delimText.length },
-    scrollIntoView: true,
-    annotations: heynoteEvent.of(HEYNOTE_EVENTS.ADD_BLOCK),
-  });
-  return true;
-}
-
-function addNewBlockBeforeCurrent(view: EditorView): boolean {
-  const block = getActiveBlock(view.state);
-  if (!block) return false;
-
-  const delimText = getBlockDelimiter(DEFAULT_BLOCK_LANGUAGE);
-  const insertPos = block.delimiter.from;
 
   view.dispatch({
     changes: { from: insertPos, insert: delimText },

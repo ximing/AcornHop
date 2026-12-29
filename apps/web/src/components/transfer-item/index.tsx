@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { prepare, layout } from '@chenglou/pretext';
+import DeviceIcon from '../device-icon';
+import { copyText, copyTextFromPromise } from '../../lib/copy-text';
+import {
+  isMessage,
+  transferTime,
+  transferSize,
+  transferLabel,
+} from '../../pages/home/transfer-view';
+import type { Device } from '@zen-send/shared';
 import { observer, useService } from '@rabjs/react';
 import {
   Check,
+  AlignLeft,
+  ChevronsUpDown,
   Copy,
   Download,
   Link,
@@ -18,9 +28,8 @@ import { HomeService } from '../../pages/home/home.service';
 import { ToastService } from '../toast/toast.service';
 import { QRCodeDialog } from '../qr-code-dialog';
 import FileIcon from '../file-icon';
-import { fileKind, hasTextFileName } from '../../lib/file-kind';
+import { fileKind } from '../../lib/file-kind';
 import { formatSize } from '../../lib/format-size';
-import { formatTimeOfDay } from '../../lib/format-time-of-day';
 import type { TransferSession } from '@zen-send/shared';
 
 function formatBytePair(uploaded: number, total: number): string {
@@ -38,13 +47,7 @@ function formatBytePair(uploaded: number, total: number): string {
   return `${(uploaded / divisor).toFixed(1)} / ${(total / divisor).toFixed(1)} ${unit}`;
 }
 
-const isImageMimeType = (mimeType: string | null | undefined): boolean => {
-  if (!mimeType) return false;
-  return mimeType.startsWith('image/');
-};
-
-const iconButtonClass =
-  'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]';
+const iconButtonClass = 'work-icon';
 
 interface MoreAction {
   label: string;
@@ -76,6 +79,7 @@ function MoreMenu({ actions, label }: { actions: MoreAction[]; label: string }) 
   useLayoutEffect(() => {
     if (!isOpen) return;
     updatePosition();
+    menuRef.current?.querySelector('button')?.focus({ preventScroll: true });
   }, [isOpen, updatePosition]);
 
   useEffect(() => {
@@ -87,7 +91,10 @@ function MoreMenu({ actions, label }: { actions: MoreAction[]; label: string }) 
       setIsOpen(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        buttonRef.current?.focus();
+      }
     };
     const handleScroll = () => {
       if (!buttonRef.current) {
@@ -136,6 +143,19 @@ function MoreMenu({ actions, label }: { actions: MoreAction[]; label: string }) 
           <div
             ref={menuRef}
             role="menu"
+            onKeyDown={(event) => {
+              if (event.key === 'Tab') {
+                buttonRef.current?.focus();
+                setIsOpen(false);
+              }
+              if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+              event.preventDefault();
+              const items = Array.from(event.currentTarget.querySelectorAll('button'));
+              const index = items.findIndex((btn) => btn === document.activeElement);
+              items[
+                (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
+              ]?.focus();
+            }}
             style={{ top: menuStyle?.top ?? -9999, left: menuStyle?.left ?? 0 }}
             className="fixed z-[220] w-40 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.3)]"
           >
@@ -151,6 +171,7 @@ function MoreMenu({ actions, label }: { actions: MoreAction[]; label: string }) 
                 }`}
                 onClick={() => {
                   setIsOpen(false);
+                  buttonRef.current?.focus({ preventScroll: true });
                   action.onClick();
                 }}
               >
@@ -165,46 +186,15 @@ function MoreMenu({ actions, label }: { actions: MoreAction[]; label: string }) 
   );
 }
 
-function copyText(text: string): Promise<void> {
-  if (navigator.clipboard?.writeText) {
-    return navigator.clipboard.writeText(text);
-  }
-  const textarea = document.createElement('textarea');
-  textarea.value = text;
-  textarea.setAttribute('readonly', '');
-  textarea.style.position = 'fixed';
-  textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.focus();
-  textarea.select();
-  const ok = document.execCommand('copy');
-  document.body.removeChild(textarea);
-  if (!ok) return Promise.reject(new Error('copy failed'));
-  return Promise.resolve();
-}
-
-function copyTextFromPromise(getText: () => Promise<string>): Promise<void> {
-  if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
-    try {
-      const blobPromise = getText().then((text) => new Blob([text], { type: 'text/plain' }));
-      return navigator.clipboard
-        .write([new ClipboardItem({ 'text/plain': blobPromise })])
-        .catch(() => getText().then((text) => copyText(text)));
-    } catch {
-      return getText().then((text) => copyText(text));
-    }
-  }
-  return getText().then((text) => copyText(text));
-}
-
 interface TransferItemProps {
   transfer: TransferSession;
-  onPreview: (transfer: TransferSession) => void;
-  onDownload: (transfer: TransferSession) => void;
+  device?: Device;
+  checked: boolean;
+  onSelect: (id: string, shift: boolean) => void;
   onDelete: (transfer: TransferSession) => void;
 }
 
-function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: TransferItemProps) {
+function TransferItemInner({ transfer, device, checked, onSelect, onDelete }: TransferItemProps) {
   const apiService = useService(ApiService);
   const homeService = useService(HomeService);
   const toastService = useService(ToastService);
@@ -219,16 +209,12 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
 
   const firstItem = transfer.items?.[0];
   const isText = firstItem?.type === 'text';
-  const isImage = !isText && isImageMimeType(firstItem?.mimeType);
   const fileName = transfer.originalFileName || firstItem?.name;
   const name = fileName || '文件';
   const kind = fileKind(name, firstItem?.mimeType, transfer.contentType);
-  const size = firstItem?.size
-    ? formatSize(firstItem.size)
-    : transfer.totalSize
-      ? formatSize(transfer.totalSize)
-      : '';
-  const absoluteTime = formatTimeOfDay(transfer.createdAt);
+  const isImage = !isText && kind === 'image';
+  const size = formatSize(transferSize(transfer));
+  const absoluteTime = transferTime(transfer.createdAt);
 
   const uploadingFile = homeService.uploadingFiles.find(
     (file) => file.id === transfer.id || file.sessionId === transfer.id
@@ -274,26 +260,9 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
     if (!isText || !firstItem?.content || isExpanded || !contentAreaRef.current) return;
 
     const element = contentAreaRef.current;
-    const computed = window.getComputedStyle(element);
-    const font = `${computed.fontWeight} ${computed.fontSize} ${computed.fontFamily}`;
-    const lineHeight =
-      computed.lineHeight === 'normal'
-        ? parseFloat(computed.fontSize) * 1.2
-        : parseFloat(computed.lineHeight);
-
-    const prepared = prepare(firstItem.content, font);
-    const { lineCount } = layout(prepared, element.clientWidth, lineHeight);
-    setIsOverflow(lineCount > 3);
-
-    const resizeObserver = new ResizeObserver(() => {
-      if (!contentAreaRef.current) return;
-      const { lineCount: nextCount } = layout(
-        prepared,
-        contentAreaRef.current.clientWidth,
-        lineHeight
-      );
-      setIsOverflow(nextCount > 3);
-    });
+    const measure = () => setIsOverflow(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(element);
     return () => resizeObserver.disconnect();
   }, [isText, firstItem?.content, isExpanded]);
@@ -301,7 +270,7 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
   const handleCopyText = async () => {
     if (!firstItem?.content) return;
     try {
-      await navigator.clipboard.writeText(firstItem.content);
+      await copyText(firstItem.content);
       setCopied(true);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopied(false), 1600);
@@ -326,8 +295,12 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
         const { url } = await apiService.getTransferExternalLink(transfer.id);
         setQrCodeUrl(url);
       } else {
-        const url = await apiService.getTransferDownloadUrl(transfer.id);
-        setQrCodeUrl(url);
+        const content = firstItem?.content;
+        if (!content || new TextEncoder().encode(content).length > 2300) {
+          toastService.show('文字为空或过长，无法生成二维码', 'error');
+          return;
+        }
+        setQrCodeUrl(content);
       }
       setQrDialogOpen(true);
     } catch {
@@ -335,156 +308,102 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
     }
   };
 
-  if (isText) {
-    const showFile = hasTextFileName(fileName);
-    return (
-      <>
-        <article className="group relative mx-3 mb-2 rounded-[14px] border border-[var(--border-subtle)]/55 bg-[var(--bg-surface)]/70 px-4 py-3.5 transition-[background-color,border-color,box-shadow] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] hover:shadow-[0_4px_18px_-14px_rgba(44,44,44,0.22)]">
-          <button
-            type="button"
-            onClick={() => onPreview(transfer)}
-            className="block w-full rounded-md text-left"
-            aria-label={showFile ? `预览文件 ${name}` : '预览文字'}
-          >
-            {showFile && (
-              <div className="mb-2 flex items-center gap-2">
-                <FileIcon kind={kind} size={28} className="shrink-0" />
-                <span className="truncate text-sm font-medium text-[var(--text-primary)]">
-                  {name}
-                </span>
-              </div>
-            )}
-            <div
-              ref={contentAreaRef}
-              className={`whitespace-pre-wrap break-words text-[14px] leading-[1.7] text-[var(--text-primary)] ${
-                !isExpanded ? 'line-clamp-3' : ''
-              }`}
-            >
-              {firstItem?.content || '文字'}
-            </div>
-          </button>
-
-          {isOverflow && (
-            <button
-              type="button"
-              onClick={() => setIsExpanded((expanded) => !expanded)}
-              className="mt-1.5 rounded text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-            >
-              {isExpanded ? '收起内容' : '展开全部'}
-            </button>
-          )}
-
-          <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)]/70 pt-2">
-            <time className="text-[11px] text-[var(--text-muted)]">{absoluteTime}</time>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                title="复制文字"
-                onClick={handleCopyText}
-                className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-[9px] px-2.5 text-xs transition-colors ${
-                  copied
-                    ? 'text-[var(--accent)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {copied ? <Check size={14} /> : <Copy size={14} />}
-                {copied ? '已复制' : '复制'}
-              </button>
-              <MoreMenu
-                label="文字记录更多操作"
-                actions={[
-                  { label: '生成二维码', icon: <QrCode size={15} />, onClick: handleQrCode },
-                  {
-                    label: '删除记录',
-                    icon: <Trash2 size={15} />,
-                    onClick: () => onDelete(transfer),
-                    danger: true,
-                  },
-                ]}
-              />
-            </div>
-          </div>
-        </article>
-        <QRCodeDialog url={qrCodeUrl} open={qrDialogOpen} onClose={() => setQrDialogOpen(false)} />
-      </>
-    );
-  }
-
-  const thumbnail = (
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center">
-      {isImage && thumbnailUrl ? (
-        <img
-          src={thumbnailUrl}
-          alt=""
-          draggable={false}
-          onError={() => setThumbnailUrl(null)}
-          className="h-full w-full rounded-[13px] border border-[var(--border-subtle)]/50 object-cover"
-        />
-      ) : (
-        <FileIcon kind={kind} />
-      )}
-    </div>
-  );
-
+  const message = isMessage(transfer);
+  const label = transferLabel(transfer);
+  const ready = transfer.status === 'completed' && !isUploading && !isFailed;
+  const web =
+    transfer.sourceDeviceId === 'web-device' || transfer.sourceDeviceId?.startsWith('web-');
+  const source = device?.name || (web ? 'Web 浏览器' : '未知设备');
+  const canLink = firstItem?.storageType === 's3';
   return (
     <>
-      <article className="group relative mx-3 mb-1.5 flex items-center gap-2 rounded-[14px] border border-transparent bg-[var(--bg-surface)]/40 px-3 py-3 transition-[background-color,border-color,box-shadow] hover:border-[var(--border-subtle)]/80 hover:bg-[var(--bg-surface)] hover:shadow-[0_4px_18px_-14px_rgba(44,44,44,0.2)]">
+      <article className="record-grid record-row" data-selected={checked}>
+        <input
+          type="checkbox"
+          aria-label={'选择 ' + label.slice(0, 60)}
+          checked={checked}
+          disabled={!ready}
+          onChange={(e) => onSelect(transfer.id, (e.nativeEvent as MouseEvent).shiftKey)}
+        />
         <button
           type="button"
-          disabled={isUploading || isFailed}
-          onClick={() => onPreview(transfer)}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-[10px] text-left disabled:cursor-default"
-          aria-label={`预览文件 ${name}`}
+          disabled={!ready}
+          className="record-file"
+          title={label.slice(0, 200)}
+          aria-label={message ? '预览文字' : '预览文件 ' + name}
+          onClick={() => homeService.setPreviewTransfer(transfer)}
         >
-          {thumbnail}
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[14px] font-medium text-[var(--text-primary)]">
-              {name}
-            </div>
+          <span className="record-thumb">
+            {message ? (
+              <span className="message-mark">
+                <AlignLeft size={20} />
+              </span>
+            ) : isImage && thumbnailUrl ? (
+              <img
+                alt=""
+                src={thumbnailUrl}
+                draggable={false}
+                onError={() => setThumbnailUrl(null)}
+              />
+            ) : (
+              <FileIcon kind={kind} size={36} />
+            )}
+          </span>
+          <div className="record-title">
+            {!message && <strong>{name}</strong>}
+            {isText && (
+              <div
+                ref={contentAreaRef}
+                className={(isExpanded ? 'expanded ' : '') + (message ? 'message' : 'snippet')}
+              >
+                {firstItem?.content || '文字'}
+              </div>
+            )}
             {isUploading && uploadingFile ? (
-              <div className="mt-1.5">
-                <div className="flex items-center justify-between gap-3 text-[11px] tabular-nums">
-                  <span className="shrink-0 text-[var(--text-secondary)]">
-                    {uploadingFile.status === 'pending' ? '等待上传' : '正在上传'} ·{' '}
-                    {Math.round(uploadingFile.progress)}%
-                  </span>
-                  <span className="text-right text-[var(--text-secondary)]">
-                    {formatBytePair(uploadingFile.uploadedBytes ?? 0, uploadingFile.size)}
-                    {uploadingFile.speed ? ` · ${formatSize(uploadingFile.speed)}/s` : ''}
-                  </span>
-                </div>
-                <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                  <div
-                    className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300"
-                    style={{ width: `${uploadingFile.progress}%` }}
-                  />
-                </div>
+              <div className="record-progress">
+                <span>
+                  {uploadingFile.status === 'pending' ? '等待上传' : '正在上传'} ·{' '}
+                  {Math.round(uploadingFile.progress)}%
+                </span>
+                <span>
+                  {formatBytePair(uploadingFile.uploadedBytes ?? 0, uploadingFile.size)}
+                  {uploadingFile.speed ? ' · ' + formatSize(uploadingFile.speed) + '/s' : ''}
+                </span>
+                <progress value={uploadingFile.progress} max={100} />
               </div>
             ) : isFailed ? (
-              <div
-                className="mt-1 truncate text-[11px] text-[var(--color-error)]"
-                title={uploadingFile?.error}
-              >
-                上传失败{size ? ` · ${size}` : ''}
-              </div>
+              <small className="task-error" title={uploadingFile?.error}>
+                上传失败 · {size}
+              </small>
+            ) : !ready ? (
+              <small>
+                {transfer.status === 'expired'
+                  ? '已过期'
+                  : transfer.status === 'failed'
+                    ? '传输失败'
+                    : '等待传输完成'}
+              </small>
             ) : (
-              <div className="mt-1 flex items-center gap-1.5 text-[11px] tabular-nums text-[var(--text-secondary)]">
-                {size && <span>{size}</span>}
-                {size && <span className="text-[var(--text-muted)]">·</span>}
-                <time>{absoluteTime}</time>
-              </div>
+              <small className="compact-meta">
+                {size} · {absoluteTime}
+              </small>
             )}
           </div>
         </button>
-
-        <div className="flex shrink-0 items-center gap-1">
+        <span className="record-size">{size}</span>
+        <span className="record-source" title={source}>
+          <DeviceIcon type={device?.type || (web ? 'web' : undefined)} />
+          <span>{source}</span>
+        </span>
+        <time className="record-date">{absoluteTime}</time>
+        <div className="record-actions">
           {isUploading && uploadingFile ? (
             <button
               type="button"
               title="取消上传"
               aria-label="取消上传"
-              onClick={() => homeService.cancelUpload(uploadingFile.id)}
-              className={iconButtonClass}
+              className="work-icon"
+              onClick={() => void homeService.cancelUpload(uploadingFile.id)}
             >
               <X size={16} />
             </button>
@@ -492,46 +411,87 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
             <>
               <button
                 type="button"
-                onClick={() => homeService.retryUpload(uploadingFile.id)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[9px] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+                className="work-icon"
+                aria-label="重试"
+                title="重试"
+                onClick={() => void homeService.retryUpload(uploadingFile.id)}
               >
-                <RotateCcw size={14} />
-                重试
+                <RotateCcw size={16} />
               </button>
               <button
                 type="button"
                 title="删除失败记录"
                 aria-label="删除失败记录"
-                onClick={() => homeService.discardFailedUpload(uploadingFile.id)}
-                className={`${iconButtonClass} hover:text-[var(--color-error)]`}
+                className="work-icon"
+                onClick={() => void homeService.discardFailedUpload(uploadingFile.id)}
               >
-                <Trash2 size={15} />
+                <Trash2 size={16} />
               </button>
             </>
           ) : (
             <>
-              <button
-                type="button"
-                title="下载文件"
-                aria-label={`下载文件 ${name}`}
-                onClick={() => onDownload(transfer)}
-                className={iconButtonClass}
-              >
-                <Download size={16} />
-              </button>
+              {ready && isText && isOverflow && (
+                <button
+                  type="button"
+                  className="work-icon"
+                  aria-label={isExpanded ? '收起内容' : '展开全部'}
+                  title={isExpanded ? '收起内容' : '展开全部'}
+                  onClick={() => setIsExpanded(!isExpanded)}
+                >
+                  <ChevronsUpDown size={16} />
+                </button>
+              )}
+              {ready && canLink && !isText && (
+                <button
+                  type="button"
+                  className="work-icon quick-link"
+                  aria-label={'复制下载链接 ' + name}
+                  title="复制下载链接"
+                  onClick={handleCopyLink}
+                >
+                  <Link size={16} />
+                </button>
+              )}
+              {ready &&
+                (isText ? (
+                  <button
+                    type="button"
+                    className="work-icon"
+                    title="复制文字"
+                    aria-label="复制文字"
+                    onClick={handleCopyText}
+                  >
+                    {copied ? <Check size={16} /> : <Copy size={16} />}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="work-icon"
+                    title="下载文件"
+                    aria-label={'下载文件 ' + name}
+                    onClick={() => void homeService.download(transfer)}
+                  >
+                    <Download size={17} />
+                  </button>
+                ))}
               <MoreMenu
-                label="文件记录更多操作"
+                label={isText ? '文字记录更多操作' : '文件记录更多操作'}
                 actions={[
-                  ...(firstItem?.storageType === 's3'
+                  ...(ready && canLink
+                    ? [{ label: '复制下载链接', icon: <Link size={15} />, onClick: handleCopyLink }]
+                    : []),
+                  ...(ready && isText
                     ? [
                         {
-                          label: '复制下载链接',
-                          icon: <Link size={15} />,
-                          onClick: handleCopyLink,
+                          label: '下载',
+                          icon: <Download size={15} />,
+                          onClick: () => void homeService.download(transfer),
                         },
                       ]
                     : []),
-                  { label: '生成二维码', icon: <QrCode size={15} />, onClick: handleQrCode },
+                  ...(ready
+                    ? [{ label: '生成二维码', icon: <QrCode size={15} />, onClick: handleQrCode }]
+                    : []),
                   {
                     label: '删除记录',
                     icon: <Trash2 size={15} />,
@@ -544,7 +504,6 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
           )}
         </div>
       </article>
-
       <QRCodeDialog url={qrCodeUrl} open={qrDialogOpen} onClose={() => setQrDialogOpen(false)} />
     </>
   );

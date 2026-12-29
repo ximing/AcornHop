@@ -107,9 +107,9 @@ export class ApiService extends Service {
     );
   }
 
-  async getTransferFile(transferId: string): Promise<Blob> {
+  async getTransferFile(transferId: string, signal?: AbortSignal): Promise<Blob> {
     const downloadUrl = await this.getTransferDownloadUrl(transferId);
-    const response = await fetch(downloadUrl);
+    const response = await fetch(downloadUrl, { signal });
     if (!response.ok) throw new Error('Failed to download file');
     return response.blob();
   }

@@ -3,10 +3,21 @@ import { AuthService } from '../../services/auth.service';
 import { ApiService } from '../../services/api.service';
 import { SocketService } from '../../services/socket.service';
 import { mergeRefreshedTransfers, upsertTransferSession } from './transfer-state';
+import { MAX_INLINE_BYTES, type DroppedTransferFile } from './drop-files';
 import type { TransferSession } from '@zen-send/shared';
 
-export type TransferFilter = 'all' | 'file' | 'text';
-export type TimeFilter = 'all' | 'today' | 'week' | 'month';
+import { filterTransfers, type TimeFilter, type TransferFilter } from './transfer-view';
+import { downloadTransferFile } from '../../lib/save-download';
+import { ToastService } from '../../components/toast/toast.service';
+
+export interface Activity {
+  id: string;
+  name: string;
+  size: number;
+  type?: string;
+  direction: 'upload' | 'download';
+  time: number;
+}
 
 export interface UploadingFile {
   id: string;
@@ -28,6 +39,8 @@ export class HomeService extends Service {
   filter: TransferFilter = 'all';
   timeFilter: TimeFilter = 'all';
   searchQuery = '';
+  draft = '';
+  activity: Activity[] = [];
   isLoading = false;
   isLoadingOlder = false;
   error: string | null = null;
@@ -38,10 +51,8 @@ export class HomeService extends Service {
   localSendVersion = 0;
   incomingVersion = 0;
   private transfersRequestSeq = 0;
-  private _fileData = new Map<
-    string,
-    { name: string; size: number; type?: string; data?: ArrayBuffer }
-  >();
+  private _fileData = new Map<string, DroppedTransferFile>();
+  private _activeUploads = new Map<string, AbortController>();
 
   get authService() {
     return this.resolve(AuthService);
@@ -56,36 +67,104 @@ export class HomeService extends Service {
   }
 
   get filteredTransfers() {
-    let filtered = this.transfers;
+    return filterTransfers(this.transfers, this.filter, this.timeFilter, this.searchQuery);
+  }
 
-    if (this.filter !== 'all') {
-      filtered = filtered.filter((t) => t.items?.some((item) => item.type === this.filter));
-    }
+  get hasFilters() {
+    return this.filter !== 'all' || this.timeFilter !== 'all' || this.searchQuery.trim() !== '';
+  }
 
-    if (this.timeFilter !== 'all') {
-      const startOfTodaySec = Math.floor(new Date().setHours(0, 0, 0, 0) / 1000);
-      const startOfWeekSec = startOfTodaySec - 7 * 24 * 60 * 60;
-      const startOfMonthSec = startOfTodaySec - 30 * 24 * 60 * 60;
+  resetFilters() {
+    this.filter = 'all';
+    this.timeFilter = 'all';
+    this.searchQuery = '';
+  }
 
-      filtered = filtered.filter((t) => {
-        if (this.timeFilter === 'today') return t.createdAt >= startOfTodaySec;
-        if (this.timeFilter === 'week') return t.createdAt >= startOfWeekSec;
-        if (this.timeFilter === 'month') return t.createdAt >= startOfMonthSec;
-        return true;
+  resetWorkspace() {
+    this.transfersRequestSeq++;
+    this.transfers = [];
+    this.draft = '';
+    this.activity = [];
+    this.uploadingFiles = [];
+    for (const controller of this._activeUploads.values()) controller.abort();
+    this._activeUploads.clear();
+    this._fileData.clear();
+    this.previewTransfer = null;
+    this.hasMore = true;
+    this.isLoading = false;
+    this.isLoadingOlder = false;
+    this.error = null;
+    this.resetFilters();
+  }
+
+  private get toast() {
+    return this.resolve(ToastService);
+  }
+
+  private recordActivity(item: Activity) {
+    this.activity = [item, ...this.activity.filter((a) => a.id !== item.id)].slice(0, 100);
+  }
+
+  async download(transfer: TransferSession) {
+    const owner = this.authService.user?.id;
+    if (!owner || (transfer.userId && owner !== transfer.userId)) return 'failed';
+    const first = transfer.items?.[0];
+    const name = transfer.originalFileName || first?.name || '文件';
+    const result = await downloadTransferFile(
+      {
+        id: transfer.id,
+        originalFileName: name,
+        inlineText: first?.storageType === 'db' ? first.content : undefined,
+      },
+      (id) => this.apiService.getTransferDownloadUrl(id),
+      (message, type) => this.toast.show(message, type)
+    );
+    if (result === 'requested' && owner === this.authService.user?.id) {
+      // Browsers don't expose whether an attachment was saved or cancelled.
+      this.recordActivity({
+        id: 'download-' + transfer.id,
+        direction: 'download',
+        name,
+        size: transfer.totalSize,
+        type: first?.mimeType || transfer.contentType,
+        time: Date.now(),
       });
     }
+    return result;
+  }
 
-    if (this.searchQuery.trim()) {
-      const query = this.searchQuery.toLowerCase();
-      filtered = filtered.filter((t) => {
-        const name = (t.originalFileName || '').toLowerCase();
-        const textContent =
-          t.items?.find((item) => item.type === 'text')?.content?.toLowerCase() || '';
-        return name.includes(query) || textContent.includes(query);
+  async deleteRecords(records: TransferSession[]) {
+    const owner = this.authService.user?.id;
+    const confirmed = await this.toast.confirm(
+      records.length === 1
+        ? '确定删除这条传输记录？所有设备都会同步删除。'
+        : `确定删除这 ${records.length} 条传输记录？所有设备都会同步删除。`
+    );
+    if (!confirmed) return;
+    const removed = new Set<string>();
+    // Limit simultaneous requests when a long range is selected.
+    for (let i = 0; i < records.length; i += 4) {
+      if (owner !== this.authService.user?.id) return;
+      const group = records.slice(i, i + 4);
+      const results = await Promise.allSettled(
+        group.map((row) => this.apiService.deleteTransfer(row.id))
+      );
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') removed.add(group[index].id);
       });
     }
-
-    return filtered;
+    if (owner !== this.authService.user?.id) return;
+    if (removed.size) {
+      this.transfers = this.transfers.filter((t) => !removed.has(t.id));
+      if (this.transfers.length === 0 && this.hasMore) void this.loadTransfers();
+      else void this.refreshTransfers();
+    }
+    const failed = records.length - removed.size;
+    this.toast.show(
+      failed ? `${failed} 条记录删除失败，请重试` : `已删除 ${removed.size} 条记录`,
+      failed ? 'error' : 'success'
+    );
+    return removed;
   }
 
   setSearchQuery(query: string) {
@@ -145,6 +224,7 @@ export class HomeService extends Service {
   }
 
   private applyFetchedTransfers(fetched: TransferSession[], hasMore: boolean) {
+    this.error = null;
     const hadTransfers = this.transfers.length > 0;
     this.transfers = mergeRefreshedTransfers(
       this.transfers,
@@ -189,32 +269,36 @@ export class HomeService extends Service {
   async loadOlderTransfers(limit = 50) {
     if (this.isLoadingOlder || !this.hasMore || this.transfers.length === 0) return;
     this.isLoadingOlder = true;
+    this.error = null;
+    const owner = this.authService.user?.id;
     try {
       const first = this.transfers[0];
       const result = await this.apiService.get<{
         transfers: TransferSession[];
         hasMore: boolean;
       }>(`/api/transfers?limit=${limit}&beforeCreatedAt=${first.createdAt}&beforeId=${first.id}`);
+      if (owner !== this.authService.user?.id) return;
       const older = result.transfers || [];
       const existingIds = new Set(this.transfers.map((t) => t.id));
       const newTransfers = older.filter((t) => !existingIds.has(t.id));
       this.transfers = [...newTransfers, ...this.transfers];
       this.hasMore = result.hasMore;
     } catch (e) {
-      this.error = e instanceof Error ? e.message : 'Failed to load older transfers';
+      if (owner === this.authService.user?.id)
+        this.error = e instanceof Error ? e.message : 'Failed to load older transfers';
     } finally {
-      this.isLoadingOlder = false;
+      if (owner === this.authService.user?.id) this.isLoadingOlder = false;
     }
   }
 
-  async sendFiles(files: { name: string; size: number; type?: string; data?: ArrayBuffer }[]) {
+  async sendFiles(files: DroppedTransferFile[]) {
     if (files.length === 0) return;
 
-    if (this.filter === 'text') {
-      this.filter = 'all';
-    }
+    this.resetFilters();
     this.localSendVersion += 1;
 
+    const pending: UploadingFile[] = [];
+    const placeholders: TransferSession[] = [];
     for (const file of files) {
       const uploadId = `upload-${Date.now()}-${Math.random().toString(36).slice(2)}`;
       const uploadingFile: UploadingFile = {
@@ -225,18 +309,13 @@ export class HomeService extends Service {
         progress: 0,
         status: 'pending',
       };
-      this.uploadingFiles = [...this.uploadingFiles, uploadingFile];
-      this._fileData.set(uploadId, {
-        name: file.name,
-        size: file.size,
-        type: file.type,
-        data: file.data,
-      });
+      pending.push(uploadingFile);
+      this._fileData.set(uploadId, file);
 
       const tempSession: TransferSession = {
         id: uploadId,
         userId: this.authService.user?.id || '',
-        sourceDeviceId: 'web-device',
+        sourceDeviceId: this.socketService.getDeviceId(),
         targetDeviceId: null,
         status: 'pending',
         s3Bucket: '',
@@ -263,17 +342,40 @@ export class HomeService extends Service {
           },
         ],
       };
-      this.transfers = [...this.transfers, tempSession];
+      placeholders.push(tempSession);
+    }
+    this.uploadingFiles = [...this.uploadingFiles, ...pending];
+    this.transfers = [...this.transfers, ...placeholders];
+    this.startPendingUploads();
+  }
 
-      this.executeUpload(uploadId, file);
+  private startPendingUploads() {
+    // A directory may contain hundreds of files. Keep the task list responsive.
+    for (const file of this.uploadingFiles) {
+      if (this._activeUploads.size >= 3) break;
+      if (file.status !== 'pending' || this._activeUploads.has(file.id)) continue;
+      const data = this._fileData.get(file.id);
+      if (!data) continue;
+      const controller = new AbortController();
+      this._activeUploads.set(file.id, controller);
+      void this.executeUpload(file.id, data, controller.signal).finally(() => {
+        controller.abort();
+        this._activeUploads.delete(file.id);
+        this.startPendingUploads();
+      });
     }
   }
 
-  private async executeUpload(
-    uploadId: string,
-    file: { name: string; size: number; type?: string; data?: ArrayBuffer }
-  ) {
-    const TEXT_INLINE_MAX_SIZE = 10 * 1024;
+  private async executeUpload(uploadId: string, file: DroppedTransferFile, signal: AbortSignal) {
+    const owner = this.authService.user?.id;
+    const cancelledDuringInit = async (sessionId: string) => {
+      if (!signal.aborted) return false;
+      if (owner === this.authService.user?.id) {
+        await this.apiService.deleteTransfer(sessionId).catch(() => {});
+        this.removeTransferForUpload(uploadId, sessionId);
+      }
+      return true;
+    };
     const CHUNK_SIZE = 5 * 1024 * 1024;
     const startTime = Date.now();
     const speedSamples: number[] = [];
@@ -305,7 +407,7 @@ export class HomeService extends Service {
     try {
       this.updateUploadStatus(uploadId, { status: 'uploading' });
 
-      const sourceDeviceId = 'web-device';
+      const sourceDeviceId = this.socketService.getDeviceId();
 
       const isTextFile =
         file.type?.startsWith('text/') ||
@@ -313,8 +415,10 @@ export class HomeService extends Service {
         file.name.endsWith('.md') ||
         file.name.endsWith('.json');
 
-      if (isTextFile && file.data && file.size <= TEXT_INLINE_MAX_SIZE) {
-        const content = new TextDecoder().decode(file.data);
+      if (isTextFile && file.size <= MAX_INLINE_BYTES) {
+        const content =
+          file.data instanceof Blob ? await file.data.text() : new TextDecoder().decode(file.data);
+        if (signal.aborted) return;
         const { sessionId } = await this.apiService.post<{ sessionId: string }>(
           '/api/transfers/init',
           {
@@ -327,6 +431,7 @@ export class HomeService extends Service {
           }
         );
 
+        if (await cancelledDuringInit(sessionId)) return;
         this.updateUploadStatus(uploadId, {
           status: 'completed',
           progress: 100,
@@ -339,7 +444,7 @@ export class HomeService extends Service {
           void this.refreshTransfers();
         }
       } else {
-        const chunkCount = Math.ceil(file.size / CHUNK_SIZE);
+        const chunkCount = Math.max(1, Math.ceil(file.size / CHUNK_SIZE));
         const { sessionId, presignedUrls } = await this.apiService.post<{
           sessionId: string;
           presignedUrls: string[];
@@ -352,35 +457,32 @@ export class HomeService extends Service {
           chunkCount,
         });
 
+        if (await cancelledDuringInit(sessionId)) return;
         this.updateUploadStatus(uploadId, { sessionId });
-
-        const totalChunks = presignedUrls.length;
-        let completedChunks = 0;
-
-        await Promise.all(
-          presignedUrls.map(async (url: string, index: number) => {
+        let nextIndex = 0;
+        let uploadedBytes = 0;
+        const uploadNext = async () => {
+          while (!signal.aborted && nextIndex < presignedUrls.length) {
+            const index = nextIndex++;
             const start = index * CHUNK_SIZE;
-            const end = Math.min(start + CHUNK_SIZE, file.size);
-            const chunk = file.data?.slice(start, end);
-
-            if (!chunk) return;
-
-            const etag = await this.uploadChunkToS3(url, chunk);
-
+            const chunk = file.data.slice(start, start + CHUNK_SIZE);
+            const etag = await this.uploadChunkToS3(presignedUrls[index], chunk, signal);
+            if (signal.aborted) return;
             await this.apiService.post(`/api/transfers/${sessionId}/chunks`, {
               chunkIndex: index,
               etag,
             });
-
-            completedChunks++;
-            const progress = Math.round((completedChunks / totalChunks) * 100);
-            const uploadedBytes = Math.min(completedChunks * CHUNK_SIZE, file.size);
+            if (signal.aborted) return;
+            uploadedBytes += chunk instanceof Blob ? chunk.size : chunk.byteLength;
+            const progress = file.size ? Math.round((uploadedBytes * 100) / file.size) : 100;
             this.updateUploadStatus(uploadId, { progress, uploadedBytes });
             updateSpeedAndEta(uploadedBytes);
-          })
-        );
-
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(3, presignedUrls.length) }, uploadNext));
+        if (signal.aborted) return;
         await this.apiService.post(`/api/transfers/${sessionId}/complete`);
+        if (signal.aborted) return;
 
         this.updateUploadStatus(uploadId, {
           status: 'completed',
@@ -395,6 +497,7 @@ export class HomeService extends Service {
         }
       }
     } catch (error) {
+      if (signal.aborted) return;
       this.updateUploadStatus(uploadId, {
         status: 'failed',
         error: error instanceof Error ? error.message : 'Upload failed',
@@ -402,10 +505,15 @@ export class HomeService extends Service {
     }
   }
 
-  private async uploadChunkToS3(url: string, chunk: ArrayBuffer): Promise<string> {
+  private async uploadChunkToS3(
+    url: string,
+    chunk: Blob | ArrayBuffer,
+    signal: AbortSignal
+  ): Promise<string> {
     const response = await fetch(url, {
       method: 'PUT',
       body: chunk,
+      signal,
       headers: { 'Content-Type': 'application/octet-stream' },
     });
     if (!response.ok) throw new Error(`Chunk upload failed: ${response.status}`);
@@ -435,7 +543,15 @@ export class HomeService extends Service {
       }
     }
 
-    if (updates.status === 'completed' && effectiveSessionId) {
+    if (updates.status === 'completed' && effectiveSessionId && prev) {
+      this.recordActivity({
+        id: 'upload-' + effectiveSessionId,
+        direction: 'upload',
+        name: prev.name,
+        size: prev.size,
+        type: prev.type,
+        time: Date.now(),
+      });
       this.transfers = this.transfers.map((t) =>
         t.id === effectiveSessionId ? { ...t, status: 'completed' } : t
       );
@@ -449,6 +565,10 @@ export class HomeService extends Service {
 
   async cancelUpload(uploadId: string) {
     const file = this.uploadingFiles.find((f) => f.id === uploadId);
+    if (!file || (file.status !== 'pending' && file.status !== 'uploading')) return;
+    this._activeUploads.get(uploadId)?.abort();
+    this.removeTransferForUpload(uploadId, file.sessionId);
+    this.removeUpload(uploadId);
     if (file?.sessionId) {
       try {
         await this.apiService.deleteTransfer(file.sessionId);
@@ -456,9 +576,6 @@ export class HomeService extends Service {
         // still drop the list item
       }
     }
-    this.updateUploadStatus(uploadId, { status: 'cancelled' });
-    this.removeTransferForUpload(uploadId, file?.sessionId);
-    setTimeout(() => this.removeUpload(uploadId), 3000);
   }
 
   async discardFailedUpload(uploadId: string) {
@@ -508,16 +625,24 @@ export class HomeService extends Service {
       sessionId: undefined,
     });
 
-    this.executeUpload(uploadId, fileData);
+    this.startPendingUploads();
   }
 
   async sendText(content: string) {
-    const sourceDeviceId = 'web-device';
+    const owner = this.authService.user?.id;
+    const sourceDeviceId = this.socketService.getDeviceId();
     const totalSize = new TextEncoder().encode(content).length;
+    if (totalSize > MAX_INLINE_BYTES) {
+      return this.sendFiles([
+        {
+          name: '长文本.txt',
+          type: 'text/plain',
+          size: totalSize,
+          data: new Blob([content], { type: 'text/plain' }),
+        },
+      ]);
+    }
     try {
-      if (this.filter === 'file') {
-        this.filter = 'all';
-      }
       const result = await this.apiService.post<{ sessionId?: string }>('/api/transfers/init', {
         sourceDeviceId,
         type: 'text',
@@ -526,6 +651,8 @@ export class HomeService extends Service {
         totalSize,
         content,
       });
+      if (owner !== this.authService.user?.id) return;
+      this.resetFilters();
       this.localSendVersion += 1;
 
       // Insert optimistically if the socket event hasn't delivered the session yet;

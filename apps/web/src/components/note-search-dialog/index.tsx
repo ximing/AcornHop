@@ -275,7 +275,7 @@ function NoteSearchDialogInner() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.isComposing || event.repeat) return;
+      if (event.isComposing || event.repeat || document.querySelector('dialog[open]')) return;
       const mod = event.metaKey || event.ctrlKey;
       if (!mod || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k') return;
       event.preventDefault();

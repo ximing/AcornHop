@@ -1,120 +1,111 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { observer, useService } from '@rabjs/react';
-import { ArrowUp, LoaderCircle, Paperclip } from 'lucide-react';
+import { FileUp, FolderOpen, LoaderCircle, SendHorizontal } from 'lucide-react';
+import { MAX_INLINE_BYTES } from '../../pages/home/drop-files';
 import { HomeService } from '../../pages/home/home.service';
 import { ToastService } from '../toast/toast.service';
 
 interface TextInputBarProps {
   onPickFiles: () => void;
+  onPickFolder: () => void;
+  onPasteFiles: (files: File[]) => void;
 }
 
-export const TextInputBar = observer(function TextInputBar({ onPickFiles }: TextInputBarProps) {
-  const homeService = useService(HomeService);
-  const toastService = useService(ToastService);
-  const [text, setText] = useState('');
-  const [isSending, setIsSending] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl + ';
+const supportsFolder = 'webkitdirectory' in document.createElement('input');
 
-  useEffect(() => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-    textarea.style.height = 'auto';
-    textarea.style.height = `${Math.min(textarea.scrollHeight, 144)}px`;
-  }, [text]);
+export const TextInputBar = observer(function TextInputBar({
+  onPickFiles,
+  onPickFolder,
+  onPasteFiles,
+}: TextInputBarProps) {
+  const store = useService(HomeService);
+  const toast = useService(ToastService);
+  const [sending, setSending] = useState(false);
+  const asFile = new Blob([store.draft.trim()]).size > MAX_INLINE_BYTES;
 
-  const handleSendText = useCallback(async () => {
-    const trimmedText = text.trim();
-    if (!trimmedText || isSending) return;
-
-    setIsSending(true);
+  async function send() {
+    const draft = store.draft;
+    if (!draft.trim() || sending) return;
+    setSending(true);
     try {
-      await homeService.sendText(trimmedText);
-      setText('');
-    } catch (error) {
-      console.error('Failed to send text:', error);
-      toastService.show('发送失败，请重试', 'error');
+      await store.sendText(draft.trim());
+      if (store.draft === draft) store.draft = '';
+    } catch {
+      toast.show('发送失败，请重试', 'error');
     } finally {
-      setIsSending(false);
+      setSending(false);
     }
-  }, [text, homeService, isSending, toastService]);
-
-  const handleKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (
-        event.key === 'Enter' &&
-        !event.shiftKey &&
-        !event.nativeEvent.isComposing &&
-        !isSending
-      ) {
-        event.preventDefault();
-        handleSendText();
-      }
-    },
-    [handleSendText, isSending]
-  );
-
-  const canSend = text.trim().length > 0 && !isSending;
+  }
 
   return (
-    <div className="relative rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[0_10px_36px_-24px_rgba(44,44,44,0.28)] transition-[border-color,box-shadow] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent-soft)] focus-within:shadow-[0_12px_40px_-24px_rgba(44,44,44,0.36)]">
-      {!text && homeService.transfers.length > 0 && (
-        <img
-          alt=""
-          src="/mascot-hop.webp"
-          className="pointer-events-none absolute right-4 top-2 hidden h-12 w-16 select-none object-contain sm:block"
-        />
-      )}
-      <textarea
-        ref={textareaRef}
-        rows={1}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder="发送文字或链接到其他设备…"
-        aria-label="输入要发送的文字"
-        style={{ outline: 'none' }}
-        className="max-h-36 min-h-[48px] w-full resize-none overflow-y-auto border-none bg-transparent px-2 py-2 text-[15px] leading-6 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
-      />
-
-      <div className="mt-1 flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={onPickFiles}
-            title="选择文件"
-            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-[10px] px-2.5 text-[13px] font-medium bg-[var(--accent-soft)] text-[var(--accent)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-          >
-            <Paperclip size={17} />
-            <span>添加文件</span>
-          </button>
-          <span className="hidden truncate text-[11px] text-[var(--text-muted)] sm:inline">
-            也可以拖放到页面任意位置
-          </span>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="hidden text-[11px] text-[var(--text-muted)] md:inline">
-            Enter 发送 · Shift + Enter 换行
-          </span>
-          <button
-            type="button"
-            onClick={handleSendText}
-            disabled={!canSend}
-            className={`inline-flex h-10 items-center justify-center gap-2 rounded-[11px] px-4 text-[13px] font-medium transition-all ${
-              canSend
-                ? 'bg-[var(--primary)] text-[var(--on-primary)] hover:bg-[var(--primary-hover)] active:scale-[0.98]'
-                : 'cursor-not-allowed bg-[var(--bg-elevated)] text-[var(--text-muted)]'
-            }`}
-          >
-            {isSending ? (
-              <LoaderCircle size={15} className="animate-spin" />
-            ) : (
-              <ArrowUp size={15} strokeWidth={2.2} />
+    <section className="send-area" aria-label="发送内容">
+      <div className="pick-zone">
+        <img src="/mascot-hop.webp" alt="" draggable={false} />
+        <div>
+          <h2>拖放文件到这里</h2>
+          <div className="pick-buttons">
+            <button type="button" className="work-button primary" onClick={onPickFiles}>
+              <FileUp size={17} />
+              选择文件
+            </button>
+            {supportsFolder && (
+              <button
+                type="button"
+                className="work-button"
+                onClick={onPickFolder}
+                title="发送文件夹内的文件"
+              >
+                <FolderOpen size={17} />
+                文件夹
+              </button>
             )}
-            {isSending ? '发送中' : '发送'}
-          </button>
+          </div>
         </div>
       </div>
-    </div>
+      <div className="send-text">
+        <textarea
+          aria-label="输入要发送的文字"
+          placeholder="输入文字或粘贴链接，发送到其他设备…"
+          value={store.draft}
+          onChange={(event) => {
+            store.draft = event.target.value;
+          }}
+          onPaste={(event) => {
+            if (!event.clipboardData.files.length) return;
+            event.preventDefault();
+            onPasteFiles(Array.from(event.clipboardData.files));
+          }}
+          onKeyDown={(event) => {
+            if (
+              event.key === 'Enter' &&
+              (event.metaKey || event.ctrlKey) &&
+              !event.nativeEvent.isComposing
+            ) {
+              event.preventDefault();
+              void send();
+            }
+          }}
+        />
+        <footer>
+          <span className="send-shortcut">
+            <kbd>{modifier}Enter</kbd> 发送
+          </span>
+          <button
+            type="button"
+            className="work-button primary"
+            disabled={!store.draft.trim() || sending}
+            onClick={send}
+          >
+            {sending ? (
+              <LoaderCircle size={16} className="animate-spin" />
+            ) : (
+              <SendHorizontal size={16} />
+            )}
+            {sending ? '发送中' : asFile ? '发送为 TXT' : '发送'}
+          </button>
+        </footer>
+      </div>
+    </section>
   );
 });

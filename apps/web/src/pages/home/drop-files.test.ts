@@ -24,6 +24,7 @@ test('snapshotDroppedSources falls back to dataTransfer.files when items is empt
   assert.equal(dropped[0].name, 'demo.txt');
   assert.equal(dropped[0].size, 5);
   assert.equal(dropped[0].type, 'text/plain');
+  assert.equal(dropped[0].data, file, 'retain the original File until the upload needs it');
 });
 
 test('snapshotDroppedSources captures multiple entries synchronously before DataTransfer clears', async () => {

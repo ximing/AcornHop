@@ -9,6 +9,7 @@ export interface ToastMessage {
 export interface ConfirmDialog {
   id: string;
   message: string;
+  confirmLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -28,12 +29,14 @@ export class ToastService extends Service {
     this.timeoutIds.set(id, timeoutId);
   }
 
-  confirm(message: string): Promise<boolean> {
+  confirm(message: string, confirmLabel = '删除'): Promise<boolean> {
+    if (this.confirmDialog) return Promise.resolve(false);
     return new Promise((resolve) => {
       const id = Date.now().toString();
       this.confirmDialog = {
         id,
         message,
+        confirmLabel,
         onConfirm: () => {
           this.confirmDialog = null;
           resolve(true);

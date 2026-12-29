@@ -65,8 +65,9 @@ function AccountSettingsInner() {
     setIsSavingNickname(true);
     try {
       await userService.updateProfile({ nickname });
-    } catch (err) {
-      console.error('Failed to save nickname:', err);
+      toastService.show('昵称已保存', 'success');
+    } catch {
+      toastService.show('昵称保存失败，请重试', 'error');
     } finally {
       setIsSavingNickname(false);
     }
@@ -76,7 +77,7 @@ function AccountSettingsInner() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      toastService.show('File size must be less than 10MB', 'warning');
+      toastService.show('头像文件不能超过 10 MB', 'warning');
       return;
     }
     setIsUploadingAvatar(true);
@@ -98,24 +99,26 @@ function AccountSettingsInner() {
   };
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-6">
+    <div className="account-settings">
       {/* Avatar Section */}
-      <div className="flex flex-col items-center mb-8">
+      <div className="account-avatar">
         <div className="relative">
           {user?.avatarUrl ? (
             <img
               src={user.avatarUrl}
-              alt="Avatar"
-              className="w-24 h-24 rounded-full object-cover"
+              alt="头像"
+              className="w-[70px] h-[70px] rounded-full object-cover"
             />
           ) : (
-            <div className="w-24 h-24 rounded-full bg-[var(--accent-soft)] flex items-center justify-center">
+            <div className="w-[70px] h-[70px] rounded-full bg-[var(--accent-soft)] flex items-center justify-center">
               <span className="text-4xl font-semibold text-[var(--accent)]">
-                {user?.email?.charAt(0).toUpperCase() ?? '?'}
+                {(user?.nickname || user?.email || '?').charAt(0).toUpperCase()}
               </span>
             </div>
           )}
           <button
+            aria-label="上传头像"
+            title="上传头像"
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploadingAvatar}
             className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[var(--accent)] text-[var(--on-primary)] flex items-center justify-center hover:opacity-90 transition-opacity"
@@ -135,25 +138,35 @@ function AccountSettingsInner() {
             onClick={handleRemoveAvatar}
             className="mt-3 text-sm text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
           >
-            Remove avatar
+            移除头像
           </button>
         )}
         {isUploadingAvatar && (
-          <span className="mt-2 text-sm text-[var(--text-muted)]">Uploading...</span>
+          <span className="mt-2 text-sm text-[var(--text-muted)]">正在上传…</span>
         )}
       </div>
 
       {/* Nickname Section */}
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-[var(--text-secondary)]">昵称</label>
+        <label
+          className="block text-sm font-medium text-[var(--text-secondary)]"
+          htmlFor="nickname"
+        >
+          昵称
+        </label>
         <div className="flex gap-2">
           <input
+            onKeyDown={(event) => {
+              if (!event.nativeEvent.isComposing && event.key === 'Enter' && !isSavingNickname)
+                void handleSaveNickname();
+            }}
             type="text"
+            id="nickname"
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
             placeholder={user?.email?.split('@')[0] || '输入昵称'}
             maxLength={50}
-            className="flex-1 px-3 py-2 rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+            className="min-w-0 flex-1 px-3 py-2 rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--accent)] transition-colors"
           />
           <button
             onClick={handleSaveNickname}

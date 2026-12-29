@@ -48,18 +48,18 @@ export const darkHighlight = HighlightStyle.define([
   { tag: t.lineComment, color: '#6B7A5E', fontStyle: 'italic' },
   { tag: t.blockComment, color: '#6B7A5E', fontStyle: 'italic' },
   { tag: t.docComment, color: '#6B7A5E', fontStyle: 'italic' },
-  { tag: t.keyword, color: '#C3A6C9' },                  // soft lavender
+  { tag: t.keyword, color: '#C3A6C9' }, // soft lavender
   { tag: t.controlKeyword, color: '#C3A6C9' },
   { tag: t.operatorKeyword, color: '#C3A6C9' },
   { tag: t.definitionKeyword, color: '#C3A6C9' },
   { tag: t.moduleKeyword, color: '#C3A6C9' },
-  { tag: t.string, color: '#9FC9A4' },                   // sage green
+  { tag: t.string, color: '#9FC9A4' }, // sage green
   { tag: t.special(t.string), color: '#9FC9A4' },
-  { tag: t.regexp, color: '#EBBCBA' },                   // muted rose
-  { tag: t.number, color: '#EAC88A' },                   // warm amber
+  { tag: t.regexp, color: '#EBBCBA' }, // muted rose
+  { tag: t.number, color: '#EAC88A' }, // warm amber
   { tag: t.bool, color: '#EAC88A' },
   { tag: t.null, color: '#EAC88A' },
-  { tag: t.typeName, color: '#9DC4D4' },                 // muted teal (replaces harsh blue)
+  { tag: t.typeName, color: '#9DC4D4' }, // muted teal (replaces harsh blue)
   { tag: t.className, color: '#9DC4D4' },
   { tag: t.definition(t.typeName), color: '#9DC4D4' },
   { tag: t.function(t.variableName), color: '#D4B8A0' }, // warm sand
@@ -160,7 +160,7 @@ const gutterHeightFix = ViewPlugin.fromClass(
         }
       }
     }
-  },
+  }
 );
 
 export function createEditorExtensions(isDark: boolean) {
@@ -174,7 +174,9 @@ export function createEditorExtensions(isDark: boolean) {
     drawSelection(),
     EditorState.allowMultipleSelections.of(true),
     indentOnInput(),
-    highlightCompartment.of(syntaxHighlighting(isDark ? darkHighlight : lightHighlight, { fallback: true })),
+    highlightCompartment.of(
+      syntaxHighlighting(isDark ? darkHighlight : lightHighlight, { fallback: true })
+    ),
     bracketMatching(),
     closeBrackets(),
     autocompletion(),

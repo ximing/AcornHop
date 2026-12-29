@@ -41,7 +41,6 @@ import {
 } from './block-decoration';
 import { blockLayer } from './block-layer';
 import { blockLineNumbers } from './block-line-numbers';
-import { useIsWide } from '../../../../hooks/use-is-wide';
 import { useNavigate } from 'react-router-dom';
 
 interface NoteEditorProps {
@@ -57,7 +56,6 @@ function NoteEditorInner({ onBack }: NoteEditorProps) {
   const authService = useService(AuthService);
   const toastService = useService(ToastService);
   const { resolvedTheme } = useTheme();
-  const isWide = useIsWide();
   const navigate = useNavigate();
 
   const [activeBlock, setActiveBlock] = useState<{ language: string } | null>(null);
@@ -272,12 +270,19 @@ function NoteEditorInner({ onBack }: NoteEditorProps) {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 's') {
         e.preventDefault();
-        toastService.show('已保存', 'success');
+        titleInputRef.current?.blur();
+        noteService._saveNowFn?.();
+        toastService.show(
+          noteCollabService.synced && noteCollabService.connectionStatus === 'connected'
+            ? '正文自动同步中'
+            : '正在等待同步',
+          'info'
+        );
       }
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
-  }, [toastService]);
+  }, [noteCollabService, noteService, toastService]);
 
   useEffect(() => {
     if (!langDropdownOpen) return;
@@ -368,42 +373,47 @@ function NoteEditorInner({ onBack }: NoteEditorProps) {
       )}
       <div className="note-toolbar flex h-16 shrink-0 items-center justify-between border-b border-[var(--border-subtle)]/70 bg-[var(--bg-surface)] px-4">
         <div className="flex min-w-0 items-center gap-2">
-          {(onBack || !isWide) && (
-            <button
-              type="button"
-              onClick={() => (onBack ? onBack() : navigate('/notes'))}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-              aria-label="返回笔记列表"
-            >
-              <ChevronLeft size={17} />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => (onBack ? onBack() : navigate('/notes'))}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            aria-label="返回笔记列表"
+          >
+            <ChevronLeft size={17} />
+          </button>
           <div className="flex min-w-0 items-center gap-2">
             {isEditingTitle ? (
               <input
+                aria-label="笔记标题"
                 ref={titleInputRef}
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
                 onBlur={commitTitle}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitTitle();
-                  if (e.key === 'Escape') setIsEditingTitle(false);
+                  if (e.nativeEvent.isComposing) return;
+                  if (e.key === 'Enter') e.currentTarget.blur();
+                  if (e.key === 'Escape') {
+                    editingNoteIdRef.current = '';
+                    setIsEditingTitle(false);
+                  }
                 }}
                 className="border-b border-[var(--accent)] bg-transparent text-sm font-medium text-[var(--text-primary)] outline-none"
                 style={{
                   width: Math.max(96, editTitle.length * 11),
+                  minWidth: 0,
                 }}
               />
             ) : (
-              <span
-                onDoubleClick={startEditingTitle}
-                title="双击重命名"
+              <button
+                type="button"
+                onClick={startEditingTitle}
+                title="重命名笔记"
                 className="cursor-pointer truncate text-sm font-medium text-[var(--text-primary)] decoration-[var(--border-subtle)] underline-offset-4 hover:underline"
               >
-                {noteService.currentNote?.title}
-              </span>
+                {noteService.currentNote?.title || '未命名笔记'}
+              </button>
             )}
-            <span className="shrink-0 rounded-full bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--text-secondary)]">
+            <span className="note-count shrink-0 rounded-full bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--text-secondary)]">
               {blockCount} 个块
             </span>
           </div>

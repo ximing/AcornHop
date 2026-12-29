@@ -1,245 +1,321 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { observer, useService } from '@rabjs/react';
 import { VList, type VListHandle } from 'virtua';
-import { ChevronUp, FolderOpen, SearchX } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronUp,
+  Copy,
+  Download,
+  SearchX,
+  Trash2,
+  X,
+} from 'lucide-react';
+import type { TransferSession } from '@zen-send/shared';
 import { HomeService } from '../../pages/home/home.service';
+import {
+  isMessage,
+  sortTransfers,
+  toggleTransfer,
+  type TransferSort,
+  type SortKey,
+} from '../../pages/home/transfer-view';
 import { DeviceService } from '../../services/device.service';
 import { ToastService } from '../toast/toast.service';
-import { downloadTransferFile } from '../../lib/save-download';
+import { copyText } from '../../lib/copy-text';
+import FilterTabs from '../filter-tabs';
 import TransferItem from '../transfer-item';
 import { PreviewModal } from '../preview-modal';
-import { getDayGroupKey, getDayGroupLabel } from '../../lib/format-time-of-day';
-import type { TransferSession } from '@zen-send/shared';
 
-type TransferListRow =
-  | { type: 'header'; key: string; label: string }
-  | { type: 'item'; key: string; transfer: TransferSession };
+const initialSort: TransferSort = { key: 'date', descending: true };
 
-interface TransferListProps {
-  onPickFiles: () => void;
-}
+function TransferList({ onPickFiles }: { onPickFiles: () => void }) {
+  const store = useService(HomeService);
+  const devices = useService(DeviceService);
+  const toast = useService(ToastService);
+  const list = useRef<VListHandle>(null);
+  const anchor = useRef<string | null>(null);
+  const atTop = useRef(true);
+  const seen = useRef(store.incomingVersion);
+  const [incoming, setIncoming] = useState(0);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [sort, setSort] = useState(initialSort);
+  const [busy, setBusy] = useState(false);
+  const rows = sortTransfers(store.filteredTransfers, sort);
+  const available = rows.filter((t) => t.status === 'completed');
+  const chosen = available.filter((row) => selected.has(row.id));
+  const texts = chosen.filter((row) => row.items?.[0]?.type === 'text' && row.items[0].content);
+  const files = chosen.filter((row) => !isMessage(row));
+  const autoLoad = sort.key === 'date' && sort.descending;
+  const byDevice = new Map(devices.devices.map((device) => [device.id, device]));
 
-function buildTransferListRows(transfers: TransferSession[]): TransferListRow[] {
-  const newestFirst = transfers.slice().reverse();
-  const rows: TransferListRow[] = [];
-  let lastDayKey = '';
-
-  for (const transfer of newestFirst) {
-    const dayKey = getDayGroupKey(transfer.createdAt);
-    if (dayKey !== lastDayKey) {
-      lastDayKey = dayKey;
-      rows.push({
-        type: 'header',
-        key: `day-${dayKey}`,
-        label: getDayGroupLabel(transfer.createdAt),
-      });
-    }
-    rows.push({ type: 'item', key: transfer.id, transfer });
-  }
-
-  return rows;
-}
-
-function TransferListInner({ onPickFiles }: TransferListProps) {
-  const homeService = useService(HomeService);
-  const deviceService = useService(DeviceService);
-  const toastService = useService(ToastService);
-  const vlistRef = useRef<VListHandle>(null);
-  const [newTransferCount, setNewTransferCount] = useState(0);
-  const atTopRef = useRef(true);
-  const seenIncomingVersion = useRef(homeService.incomingVersion);
-  const incomingVersion = homeService.incomingVersion;
-
-  useEffect(() => {
-    deviceService.loadDevices();
-  }, [deviceService]);
-
-  useEffect(() => {
-    const delta = incomingVersion - seenIncomingVersion.current;
-    seenIncomingVersion.current = incomingVersion;
-    if (delta > 0 && !atTopRef.current) {
-      setNewTransferCount((count) => count + delta);
-    }
-  }, [incomingVersion]);
-
-  useEffect(() => {
-    if (homeService.localSendVersion === 0) return;
-    vlistRef.current?.scrollToIndex(0, { smooth: true });
-    setNewTransferCount(0);
-  }, [homeService.localSendVersion]);
-
-  const scrollToTop = useCallback(() => {
-    vlistRef.current?.scrollToIndex(0, { smooth: true });
-    setNewTransferCount(0);
+  const clear = useCallback(() => {
+    setSelected(new Set());
+    anchor.current = null;
   }, []);
 
-  const handleScroll = useCallback(
-    (offset: number) => {
-      const handle = vlistRef.current;
-      if (!handle) return;
+  const toTop = useCallback(() => {
+    list.current?.scrollToIndex(0);
+    atTop.current = true;
+    setIncoming(0);
+  }, []);
 
-      const isAtTop = offset <= 1;
-      atTopRef.current = isAtTop;
-      if (isAtTop) setNewTransferCount(0);
+  useEffect(() => {
+    clear();
+    toTop();
+  }, [store.searchQuery, store.filter, store.timeFilter, clear, toTop]);
 
-      const isAtBottom = offset + handle.viewportSize >= handle.scrollSize - 1;
-      if (isAtBottom && homeService.hasMore && !homeService.isLoadingOlder) {
-        homeService.loadOlderTransfers();
+  useEffect(() => {
+    anchor.current = null;
+    toTop();
+  }, [sort, toTop]);
+
+  useEffect(() => {
+    const delta = store.incomingVersion - seen.current;
+    seen.current = store.incomingVersion;
+    if (delta > 0 && !atTop.current && !store.hasFilters && autoLoad) setIncoming((n) => n + delta);
+  }, [store.incomingVersion, store.hasFilters, autoLoad]);
+
+  useEffect(() => {
+    if (store.localSendVersion > 0) {
+      setSort(initialSort);
+      toTop();
+    }
+  }, [store.localSendVersion, toTop]);
+
+  useEffect(() => {
+    if (!selected.size) return;
+    const cancel = (e: KeyboardEvent) => {
+      if (
+        e.key === 'Escape' &&
+        !e.defaultPrevented &&
+        !(
+          e.target instanceof Element && e.target.closest('input:not([type="checkbox"]),textarea')
+        ) &&
+        !document.querySelector('dialog[open],[role=dialog],[role=menu]')
+      )
+        clear();
+    };
+    window.addEventListener('keydown', cancel);
+    return () => window.removeEventListener('keydown', cancel);
+  }, [selected, clear]);
+
+  const onScroll = (offset: number) => {
+    const handle = list.current;
+    atTop.current = offset <= 1;
+    if (atTop.current) setIncoming(0);
+    if (
+      handle &&
+      autoLoad &&
+      offset > 0 &&
+      offset + handle.viewportSize >= handle.scrollSize - 10 &&
+      store.hasMore &&
+      !store.isLoadingOlder &&
+      !store.error
+    )
+      void store.loadOlderTransfers();
+  };
+
+  const toggle = (id: string, shift: boolean) => {
+    setSelected(toggleTransfer(available, selected, id, shift ? anchor.current : null));
+    if (!shift || !anchor.current) anchor.current = id;
+  };
+
+  const remove = async (records: TransferSession[]) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const removed = await store.deleteRecords(records);
+      if (removed) setSelected((prev) => new Set([...prev].filter((id) => !removed.has(id))));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const download = async () => {
+    setBusy(true);
+    try {
+      let count = 0;
+      for (const file of files) {
+        if ((await store.download(file)) === 'requested') count++;
       }
-    },
-    [homeService]
-  );
+      if (count)
+        toast.show(
+          `已请求下载 ${count} 个文件` + (count > 1 ? '，请留意浏览器的多文件下载提示' : ''),
+          'info'
+        );
+    } finally {
+      setBusy(false);
+    }
+  };
 
-  const handlePreview = useCallback(
-    (transfer: TransferSession) => {
-      homeService.setPreviewTransfer(transfer);
-    },
-    [homeService]
-  );
+  const copy = async () => {
+    try {
+      await copyText(texts.map((t) => t.items?.[0].content).join('\n\n'));
+      toast.show(`已复制 ${texts.length} 条文字`, 'success');
+    } catch {
+      toast.show('复制失败，请重试', 'error');
+    }
+  };
 
-  const handleDownload = useCallback(
-    (transfer: TransferSession) => {
-      void downloadTransferFile(
-        transfer,
-        (id) => homeService.apiService.getTransferDownloadUrl(id),
-        (message, type) => toastService.show(message, type)
-      );
-    },
-    [homeService, toastService]
-  );
-
-  const handleDelete = useCallback(
-    async (transfer: TransferSession) => {
-      const confirmed = await toastService.confirm('确定要删除这条记录吗？');
-      if (!confirmed) return;
-      try {
-        await homeService.apiService.deleteTransfer(transfer.id);
-        homeService.loadTransfers();
-      } catch (error) {
-        console.error('Delete failed:', error);
-        toastService.show('删除失败，请重试', 'error');
-      }
-    },
-    [homeService, toastService]
-  );
-
-  if (homeService.isLoading && homeService.transfers.length === 0) {
+  function column(key: SortKey, label: string) {
+    const active = sort.key === key;
+    const Icon = active ? (sort.descending ? ArrowDown : ArrowUp) : ArrowUpDown;
     return (
-      <div className="flex-1 space-y-2 px-5 pt-2 md:px-6" aria-label="正在加载传输记录">
-        {[0, 1, 2].map((item) => (
-          <div key={item} className="flex animate-pulse items-center gap-3 px-2 py-4">
-            <div className="h-12 w-12 rounded-[13px] bg-[var(--bg-elevated)]" />
-            <div className="flex-1">
-              <div className="h-3 w-2/5 rounded-full bg-[var(--bg-elevated)]" />
-              <div className="mt-2.5 h-2.5 w-1/4 rounded-full bg-[var(--bg-elevated)]" />
-            </div>
-          </div>
-        ))}
-      </div>
+      <button
+        type="button"
+        className={'sort-button sort-' + key}
+        data-active={active}
+        aria-label={label + '排序' + (active ? (sort.descending ? '，降序' : '，升序') : '')}
+        onClick={() => setSort({ key, descending: active ? !sort.descending : key !== 'name' })}
+      >
+        {label}
+        <Icon size={13} />
+      </button>
     );
   }
 
-  const transfers = homeService.filteredTransfers;
-
-  if (transfers.length === 0) {
-    const isFilterEmpty = homeService.filter !== 'all' || homeService.searchQuery.trim().length > 0;
-
-    return (
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-8 md:px-6">
-        {isFilterEmpty ? (
-          <div className="flex min-h-[220px] flex-col items-center justify-center text-center">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[16px] bg-[var(--bg-elevated)] text-[var(--text-muted)]">
-              <SearchX size={22} />
-            </div>
-            <p className="text-sm font-medium text-[var(--text-primary)]">没有符合条件的记录</p>
-            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">换个分类看看其他内容</p>
-            <button
-              type="button"
-              onClick={() => {
-                homeService.setTypeFilter('all');
-                homeService.setSearchQuery('');
-              }}
-              className="mt-4 rounded-[10px] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
-            >
-              查看全部记录
-            </button>
-          </div>
-        ) : (
+  const more =
+    store.hasMore && store.transfers.length > 0 ? (
+      <button
+        type="button"
+        className="load-more"
+        disabled={store.isLoadingOlder}
+        onClick={() => void store.loadOlderTransfers()}
+      >
+        {store.isLoadingOlder
+          ? '加载中…'
+          : store.error
+            ? '加载失败，重试'
+            : store.hasFilters
+              ? '加载更早的记录继续筛选'
+              : '加载更早的记录'}
+      </button>
+    ) : null;
+  return (
+    <section className="records" aria-label="传输记录">
+      {chosen.length ? (
+        <div className="record-tools selection-tools">
           <button
             type="button"
-            onClick={onPickFiles}
-            className="group flex min-h-[min(420px,100%)] py-7 w-full flex-col items-center justify-center rounded-[20px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/35 px-6 text-center transition-[border-color,background-color] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+            className="work-icon"
+            aria-label="取消选择"
+            title="取消选择"
+            onClick={clear}
           >
-            <img
-              alt=""
-              src="/mascot-hop.webp"
-              className="mb-4 h-28 w-40 object-contain transition-transform motion-safe:group-hover:-translate-y-1 md:h-36 md:w-48"
-            />
-            <span className="text-lg font-semibold text-[var(--text-primary)]">
-              <span className="hidden sm:inline">把文件拖到这里</span>
-              <span className="sm:hidden">发送第一个文件</span>
-            </span>
-            <span className="mt-1.5 text-xs leading-5 text-[var(--text-secondary)]">
-              传输记录会同步到你的其他设备
-            </span>
-            <span className="mt-4 inline-flex h-9 items-center gap-2 rounded-[10px] bg-[var(--primary)] px-4 text-sm font-medium text-[var(--on-primary)] shadow-[0_1px_3px_rgba(44,44,44,0.06)]">
-              <FolderOpen size={15} />
-              浏览文件
-            </span>
+            <X size={17} />
           </button>
-        )}
-        <PreviewModal />
-      </div>
-    );
-  }
-
-  const rows = buildTransferListRows(transfers);
-
-  return (
-    <div className="relative min-h-0 flex-1 overflow-hidden">
-      <VList ref={vlistRef} style={{ height: '100%' }} onScroll={handleScroll}>
-        {rows.map((row, index) =>
-          row.type === 'header' ? (
-            <div
-              key={row.key}
-              className={`px-6 pb-2 text-[11px] text-[var(--text-muted)] ${
-                index === 0 ? 'pt-1' : 'pt-5'
-              }`}
-            >
-              <span className="shrink-0 font-medium">{row.label}</span>
-            </div>
-          ) : (
-            <TransferItem
-              key={row.key}
-              transfer={row.transfer}
-              onPreview={handlePreview}
-              onDownload={handleDownload}
-              onDelete={handleDelete}
-            />
-          )
-        )}
-        {homeService.isLoadingOlder && (
-          <div className="py-5 text-center text-xs text-[var(--text-secondary)]">
-            正在加载更早的记录…
-          </div>
-        )}
-        <div className="h-5" />
-      </VList>
-
-      {newTransferCount > 0 && (
-        <button
-          type="button"
-          className="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[var(--primary)] px-4 py-2 text-xs font-medium text-[var(--on-primary)] shadow-lg transition-transform hover:-translate-y-0.5"
-          onClick={scrollToTop}
-        >
-          <ChevronUp size={15} />
-          <span>{newTransferCount} 条新记录</span>
-        </button>
+          <strong>已选 {chosen.length} 项</strong>
+          {files.length > 0 && (
+            <button type="button" disabled={busy} onClick={download} aria-label="批量下载">
+              <Download size={16} />
+              下载{files.length !== chosen.length ? ' ' + files.length : ''}
+            </button>
+          )}
+          {texts.length > 0 && (
+            <button type="button" disabled={busy} onClick={copy} aria-label="批量复制文字">
+              <Copy size={16} />
+              复制{chosen.length !== texts.length ? ' ' + texts.length : ''}
+            </button>
+          )}
+          <button
+            type="button"
+            className="delete-selection"
+            disabled={busy}
+            onClick={() => void remove(chosen)}
+            aria-label="批量删除"
+          >
+            <Trash2 size={16} />
+            删除
+          </button>
+        </div>
+      ) : (
+        <FilterTabs />
       )}
 
+      <div className="record-table">
+        <div className="record-grid record-head">
+          <input
+            type="checkbox"
+            aria-label="全选已加载的匹配记录"
+            title="全选已加载的匹配记录"
+            ref={(el) => {
+              if (el) el.indeterminate = chosen.length > 0 && chosen.length < available.length;
+            }}
+            disabled={!available.length}
+            checked={!!available.length && chosen.length === available.length}
+            onChange={(e) => {
+              if (!e.target.checked) clear();
+              else {
+                setSelected(new Set(available.map((t) => t.id)));
+                anchor.current = null;
+              }
+            }}
+          />
+          {column('name', '名称')}
+          {column('size', '大小')}
+          <span className="record-source">来源设备</span>
+          {column('date', '传输时间')}
+          <span className="head-actions">操作</span>
+        </div>
+        {rows.length > 0 ? (
+          <VList ref={list} style={{ height: '100%', minHeight: 0, flex: 1 }} onScroll={onScroll}>
+            {rows.map((row) => (
+              <TransferItem
+                key={row.id}
+                transfer={row}
+                device={byDevice.get(row.sourceDeviceId)}
+                checked={selected.has(row.id)}
+                onSelect={toggle}
+                onDelete={(record) => void remove([record])}
+              />
+            ))}
+            {more}
+          </VList>
+        ) : store.isLoading ? (
+          <div role="status" className="work-empty">
+            载入传输记录…
+          </div>
+        ) : store.error && !store.transfers.length ? (
+          <div className="work-empty" role="alert">
+            <strong>传输记录加载失败</strong>
+            <button
+              type="button"
+              className="work-button"
+              onClick={() => void store.loadTransfers()}
+            >
+              重新加载
+            </button>
+          </div>
+        ) : store.hasFilters ? (
+          <div className="work-empty">
+            <SearchX size={28} />
+            <strong>{store.hasMore ? '已加载的记录中没有匹配项' : '没有符合条件的记录'}</strong>
+            <button className="work-button" type="button" onClick={() => store.resetFilters()}>
+              清除筛选
+            </button>
+            {more}
+          </div>
+        ) : (
+          <div className="work-empty">
+            <strong>还没有传输记录</strong>
+            <p>发送文件或文字后，可以在登录同一账号的设备上查看。</p>
+            <button type="button" className="work-button" onClick={onPickFiles}>
+              浏览文件
+            </button>
+          </div>
+        )}
+        {incoming > 0 && (
+          <button type="button" className="work-button primary new-records" onClick={toTop}>
+            <ChevronUp size={16} />
+            {incoming} 条新记录
+          </button>
+        )}
+      </div>
       <PreviewModal />
-    </div>
+    </section>
   );
 }
 
-export default observer(TransferListInner);
+export default observer(TransferList);

@@ -1,14 +1,20 @@
+import './transfer.css';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { observer, useService } from '@rabjs/react';
 import { Upload } from 'lucide-react';
 import { HomeService } from './home.service';
 import { TextInputBar } from '../../components/text-input-bar';
-import FilterTabs from '../../components/filter-tabs';
 import TransferList from '../../components/transfer-list';
 import { ToastService } from '../../components/toast/toast.service';
 import { getMimeTypeFromExtension, getZenBridge } from '../../lib/zen-bridge';
-import { hasDraggedFiles, readDroppedFiles, snapshotDroppedSources } from './drop-files';
+import {
+  browserFile,
+  type DroppedTransferFile,
+  hasDraggedFiles,
+  readDroppedFiles,
+  snapshotDroppedSources,
+} from './drop-files';
 
 const HomeContent = observer(() => {
   const homeService = useService(HomeService);
@@ -16,6 +22,7 @@ const HomeContent = observer(() => {
   const location = useLocation();
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const folderRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (homeService.transfers.length === 0) {
@@ -34,7 +41,7 @@ const HomeContent = observer(() => {
       setIsDragging(false);
       if (!Array.isArray(paths) || paths.length === 0) return;
 
-      const files: { name: string; size: number; type?: string; data?: ArrayBuffer }[] = [];
+      const files: DroppedTransferFile[] = [];
       let failedCount = 0;
 
       for (const filePath of paths) {
@@ -143,30 +150,29 @@ const HomeContent = observer(() => {
     fileInputRef.current?.click();
   }, []);
 
-  const handleFileSelect = useCallback(
-    async (event: React.ChangeEvent<HTMLInputElement>) => {
-      const selectedFiles = Array.from(event.target.files || []);
-      if (selectedFiles.length === 0) return;
-
-      try {
-        const buffers = await Promise.all(selectedFiles.map((file) => file.arrayBuffer()));
-        homeService.sendFiles(
-          selectedFiles.map((file, index) => ({
-            name: file.name,
-            size: file.size,
-            type: file.type || getMimeTypeFromExtension(file.name),
-            data: buffers[index],
-          }))
-        );
-      } finally {
-        if (fileInputRef.current) fileInputRef.current.value = '';
-      }
-    },
-    [homeService]
-  );
+  const sendSelection = async (files: File[]) => {
+    try {
+      const selected = files
+        .filter((file) => !file.webkitRelativePath?.split('/').some((part) => part.startsWith('.')))
+        .map((file) => browserFile(file, getMimeTypeFromExtension));
+      await homeService.sendFiles(selected);
+    } catch {
+      toastService.show('读取文件失败，请重试', 'error');
+    }
+  };
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.currentTarget.files || []);
+    event.currentTarget.value = '';
+    if (files.length) void sendSelection(files);
+  };
+  const pasteFiles = async (files: File[]) => {
+    if (await toastService.confirm(`将剪贴板中的 ${files.length} 个文件发送到其他设备？`, '发送')) {
+      void sendSelection(files);
+    }
+  };
 
   return (
-    <main className="relative flex min-h-0 flex-1 flex-col">
+    <main className="transfer-workspace">
       <input
         ref={fileInputRef}
         type="file"
@@ -176,16 +182,21 @@ const HomeContent = observer(() => {
         aria-label="选择要发送的文件"
       />
 
-      <div className="mx-auto flex h-full w-full max-w-[860px] min-h-0 flex-col">
-        <section className="shrink-0 px-5 pt-5 md:px-6 md:pt-6">
-          <TextInputBar onPickFiles={openFilePicker} />
-        </section>
-
-        <section className="mt-6 flex min-h-0 flex-1 flex-col" aria-label="传输记录">
-          <FilterTabs />
-          <TransferList onPickFiles={openFilePicker} />
-        </section>
-      </div>
+      <input
+        ref={folderRef}
+        type="file"
+        multiple
+        hidden
+        aria-label="选择文件夹"
+        onChange={handleFileSelect}
+        {...{ webkitdirectory: '' }}
+      />
+      <TextInputBar
+        onPickFiles={openFilePicker}
+        onPickFolder={() => folderRef.current?.click()}
+        onPasteFiles={pasteFiles}
+      />
+      <TransferList onPickFiles={openFilePicker} />
 
       {isDragging && (
         <div className="pointer-events-none fixed inset-3 z-50 flex items-center justify-center rounded-[24px] border-2 border-dashed border-[var(--accent)] bg-[color-mix(in_srgb,var(--bg-primary)_88%,transparent)] backdrop-blur-sm">

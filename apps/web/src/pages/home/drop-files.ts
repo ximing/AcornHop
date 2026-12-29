@@ -1,8 +1,23 @@
+export const MAX_INLINE_BYTES = 10 * 1024;
+
 export interface DroppedTransferFile {
   name: string;
   size: number;
   type: string;
-  data: ArrayBuffer;
+  // Browser files can be sliced lazily. The desktop bridge provides raw bytes.
+  data: Blob | ArrayBuffer;
+}
+
+export function browserFile(
+  file: File,
+  getMimeType: (name: string) => string
+): DroppedTransferFile {
+  return {
+    name: file.name,
+    size: file.size,
+    type: file.type || getMimeType(file.name),
+    data: file,
+  };
 }
 
 export interface DroppedSourceSnapshot {
@@ -104,13 +119,7 @@ async function collectEntryFiles(
     });
     if (file.name.startsWith('.')) return;
 
-    const data = await file.arrayBuffer();
-    result.push({
-      name: file.name,
-      size: file.size,
-      type: file.type || getMimeType(file.name),
-      data,
-    });
+    result.push(browserFile(file, getMimeType));
     return;
   }
 
@@ -136,13 +145,7 @@ export async function readDroppedFiles(
 
   for (const file of snapshot.files) {
     if (file.name.startsWith('.')) continue;
-    const data = await file.arrayBuffer();
-    result.push({
-      name: file.name,
-      size: file.size,
-      type: file.type || getMimeType(file.name),
-      data,
-    });
+    result.push(browserFile(file, getMimeType));
   }
 
   return result;

@@ -9,9 +9,11 @@
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
 </p>
 
-[鸿蒙界面](apps/harmony/README.md) · [Web 传输页](apps/web/docs/acornhop-light.png) · [松鼠插画](assets/mascot-hop.png)
+[鸿蒙界面](apps/harmony/README.md) · [Web 传输页](apps/web/docs/acornhop-light.png) · [批量操作](apps/web/docs/acornhop-multi.png) · [手机浏览器](apps/web/docs/acornhop-mobile.png) · [松鼠插画](assets/mascot-hop.png)
 
 在本地打开 `docs/acornhop.html` 可以对照两端的登录、传输、笔记和深色模式。
+
+Web 端支持直接拖放文件和文件夹。文件夹内的文件会分别发送。按 `/` 搜索已加载的传输记录，按住 Shift 连选后可以批量下载、复制文字或删除。文字框内按 Enter 换行，按 ⌘/Ctrl + Enter 发送。按 ⌘/Ctrl + K 可搜索笔记。
 
 ## 功能特点
 

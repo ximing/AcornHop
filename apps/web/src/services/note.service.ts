@@ -33,7 +33,9 @@ export class NoteService extends Service {
 
   async loadNoteList(): Promise<void> {
     try {
-      this.notes = await this.apiService.get<NoteListItem[]>('/api/notes');
+      const owner = this.authService.user?.id;
+      const items = await this.apiService.get<NoteListItem[]>('/api/notes');
+      if (owner === this.authService.user?.id) this.notes = items;
     } catch {
       this.toastService.show('加载笔记列表失败', 'error');
     }
@@ -86,7 +88,7 @@ export class NoteService extends Service {
     }
   }
 
-  async createNote(): Promise<void> {
+  async createNote(): Promise<string | undefined> {
     try {
       const note = await this.apiService.post<NoteDetail>('/api/notes', {});
       this.notes.push({
@@ -97,6 +99,7 @@ export class NoteService extends Service {
       });
       this.currentNoteId = note.id;
       this.currentNote = note;
+      return note.id;
     } catch {
       this.toastService.show('创建笔记失败', 'error');
     }
@@ -112,6 +115,7 @@ export class NoteService extends Service {
       const listItem = this.notes.find((n) => n.id === id);
       if (listItem) {
         listItem.title = title;
+        listItem.updatedAt = Math.floor(Date.now() / 1000);
       }
       if (this.currentNote && this.currentNote.id === id) {
         this.currentNote.title = title;
