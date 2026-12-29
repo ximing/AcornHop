@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "plus.aimo.zensend",
     "vendor": "Aimo",
-    "versionCode": 1001200,
-    "versionName": "1.0.12",
+    "versionCode": 1001300,
+    "versionName": "1.0.13",
     "icon": "$media:app_icon_layered",
     "label": "$string:app_name"
   }
