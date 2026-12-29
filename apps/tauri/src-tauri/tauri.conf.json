@@ -40,6 +40,12 @@
     ],
     "category": "Productivity",
     "homepage": "https://acornhop.aimo.plus",
+    "publisher": "AcornHop",
+    "windows": {
+      "wix": {
+        "upgradeCode": "8925a54a-3655-51e4-a617-8666040152ec"
+      }
+    },
     "shortDescription": "Cross-device content transfer",
     "longDescription": "AcornHop - Cross-platform clipboard, text, and file transfer tool",
     "copyright": "Copyright © 2026 AcornHop",

@@ -19,6 +19,7 @@ describe('Tauri desktop contract', () => {
     assert.equal(conf.identifier, 'com.zensend.app');
     assert.equal(conf.productName, 'AcornHop');
     assert.equal(conf.mainBinaryName, 'AcornHop');
+    assert.equal(conf.bundle.publisher, conf.productName);
     assert.equal(conf.bundle.homepage, conf.build.frontendDist);
     assert.ok(caps.remote.urls.includes(conf.build.frontendDist));
     assert.ok(caps.remote.urls.includes(conf.build.frontendDist + '/*'));
@@ -33,6 +34,11 @@ describe('Tauri desktop contract', () => {
     assert.match(windowRs, /WebviewWindowBuilder::from_config/);
     assert.match(windowRs, /FrontendDist::Url/);
     assert.match(lib, /#\[cfg\(target_os = "macos"\)\]\n\s+if let RunEvent::Reopen/);
+  });
+
+  it('preserves the Windows MSI upgrade code from the last pre-rename release', () => {
+    // WiX otherwise derives a new code from the product name. Verified in the 1.0.11 x64 MSI.
+    assert.equal(conf.bundle.windows.wix.upgradeCode, '8925a54a-3655-51e4-a617-8666040152ec');
   });
 
   it('keeps the desktop bridge on the remote page without the global Tauri object', () => {
