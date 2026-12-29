@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { observer, useService } from '@rabjs/react';
 import { VList, type VListHandle } from 'virtua';
-import { ChevronUp, FolderOpen, SearchX, Upload } from 'lucide-react';
+import { ChevronUp, FolderOpen, SearchX } from 'lucide-react';
 import { HomeService } from '../../pages/home/home.service';
 import { DeviceService } from '../../services/device.service';
 import { ToastService } from '../toast/toast.service';
@@ -168,18 +168,21 @@ function TransferListInner({ onPickFiles }: TransferListProps) {
           <button
             type="button"
             onClick={onPickFiles}
-            className="group flex min-h-[230px] w-full flex-col items-center justify-center rounded-[20px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/35 px-6 text-center transition-[border-color,background-color] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+            className="group flex min-h-[min(420px,100%)] py-7 w-full flex-col items-center justify-center rounded-[20px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)]/35 px-6 text-center transition-[border-color,background-color] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
           >
-            <div className="relative mb-4 flex h-14 w-14 items-center justify-center rounded-[18px] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors group-hover:bg-[var(--bg-surface)] group-hover:text-[var(--accent)]">
-              <Upload size={24} strokeWidth={1.7} />
-            </div>
-            <span className="text-[15px] font-medium text-[var(--text-primary)]">
-              把文件拖到这里
+            <img
+              alt=""
+              src="/mascot-hop.webp"
+              className="mb-4 h-28 w-40 object-contain transition-transform motion-safe:group-hover:-translate-y-1 md:h-36 md:w-48"
+            />
+            <span className="text-lg font-semibold text-[var(--text-primary)]">
+              <span className="hidden sm:inline">把文件拖到这里</span>
+              <span className="sm:hidden">发送第一个文件</span>
             </span>
             <span className="mt-1.5 text-xs leading-5 text-[var(--text-secondary)]">
-              支持多文件和文件夹，传输记录会按天整理
+              传输记录会同步到你的其他设备
             </span>
-            <span className="mt-4 inline-flex h-9 items-center gap-2 rounded-[10px] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--text-primary)] shadow-[0_1px_3px_rgba(44,44,44,0.06)]">
+            <span className="mt-4 inline-flex h-9 items-center gap-2 rounded-[10px] bg-[var(--primary)] px-4 text-sm font-medium text-[var(--on-primary)] shadow-[0_1px_3px_rgba(44,44,44,0.06)]">
               <FolderOpen size={15} />
               浏览文件
             </span>

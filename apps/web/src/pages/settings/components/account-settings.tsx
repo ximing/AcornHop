@@ -118,7 +118,7 @@ function AccountSettingsInner() {
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploadingAvatar}
-            className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[var(--accent)] text-white flex items-center justify-center hover:opacity-90 transition-opacity"
+            className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[var(--accent)] text-[var(--on-primary)] flex items-center justify-center hover:opacity-90 transition-opacity"
           >
             <Camera size={16} />
           </button>
@@ -158,7 +158,7 @@ function AccountSettingsInner() {
           <button
             onClick={handleSaveNickname}
             disabled={isSavingNickname}
-            className="px-4 py-2 rounded-lg bg-[var(--accent)] text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="px-4 py-2 rounded-lg bg-[var(--accent)] text-[var(--on-primary)] text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
           >
             {isSavingNickname ? '保存中...' : '保存'}
           </button>
@@ -196,7 +196,7 @@ function AccountSettingsInner() {
                 type="button"
                 onClick={handleBindOidc}
                 disabled={isBindingOidc}
-                className="px-3 py-1.5 rounded-lg bg-[var(--accent)] text-white text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="px-3 py-1.5 rounded-lg bg-[var(--accent)] text-[var(--on-primary)] text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {isBindingOidc ? '跳转中...' : '绑定统一账号'}
               </button>

@@ -1,6 +1,6 @@
 import { observer, useService } from '@rabjs/react';
 import { useNavigate } from 'react-router-dom';
-import { NotebookPen, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { NoteService } from '../../../services/note.service';
 
 function NoteEmptyState() {
@@ -16,12 +16,14 @@ function NoteEmptyState() {
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-[18px] bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
-        <NotebookPen size={24} strokeWidth={1.7} />
-      </div>
-      <p className="text-[15px] font-medium text-[var(--text-primary)]">选择或新建一篇笔记</p>
+      <img
+        alt=""
+        src="/mascot-notes.webp"
+        className="mb-5 h-36 w-44 object-contain md:h-44 md:w-52"
+      />
+      <p className="text-lg font-semibold text-[var(--text-primary)]">选择或新建一篇笔记</p>
       <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
-        支持多语言代码块与多端实时协作同步
+        随手记下的想法，会同步到你的其他设备
       </p>
       <button
         type="button"

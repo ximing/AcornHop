@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Zen Send",
+  "productName": "AcornHop",
   "version": "1.0.11",
   "identifier": "com.zensend.app",
   "build": {
@@ -14,7 +14,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "Zen Send",
+        "title": "AcornHop",
         "width": 1200,
         "height": 800,
         "minWidth": 460,
@@ -39,8 +39,8 @@
     ],
     "category": "Productivity",
     "shortDescription": "Cross-device content transfer",
-    "longDescription": "Zen Send - Cross-platform clipboard, text, and file transfer tool",
-    "copyright": "Copyright © 2026 Zen Send",
+    "longDescription": "AcornHop - Cross-platform clipboard, text, and file transfer tool",
+    "copyright": "Copyright © 2026 AcornHop",
     "macOS": {
       "minimumSystemVersion": "10.15",
       "signingIdentity": "-"

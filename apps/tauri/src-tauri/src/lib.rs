@@ -50,7 +50,7 @@ pub fn run() {
             commands::write_file,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building Zen Send")
+        .expect("error while building AcornHop")
         .run(|app, event| {
             if let RunEvent::ExitRequested { .. } = event {
                 commands::mark_quitting(app);

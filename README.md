@@ -1,15 +1,21 @@
-# Zen Send
+# 搬栗鼠 AcornHop
 
-跨平台剪贴板、文本和文件传输工具（类 LocalSend）
+<img src="assets/logo.svg" width="88" alt="搬栗鼠">
+
+在自己的手机、平板和电脑之间传文件、发文字、同步笔记。
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS%20%7C%20Web-blue" alt="Platforms">
+  <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20HarmonyOS%20%7C%20Android%20%7C%20iOS%20%7C%20Web-blue" alt="Platforms">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
 </p>
 
+[鸿蒙界面](apps/harmony/README.md) · [Web 传输页](apps/web/docs/acornhop-light.png) · [松鼠插画](assets/mascot-hop.png)
+
+在本地打开 `docs/acornhop.html` 可以对照两端的登录、传输、笔记和深色模式。
+
 ## 功能特点
 
-- **跨平台传输** - 支持 Windows、macOS、Linux、Android、iOS 和 Web 浏览器
+- **跨平台传输** - 支持 Windows、macOS、Linux、HarmonyOS、Android、iOS 和 Web 浏览器
 - **文件传输** - 通过 S3 分块上传支持大文件传输
 - **剪贴板同步** - 跨设备同步剪贴板内容
 - **实时通信** - 基于 Socket.io 的即时设备发现和传输通知

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -43,11 +42,9 @@ function QrScannerInner({ visible, onClose, onScan }: QrScannerProps) {
     return (
       <Modal visible={visible} onRequestClose={onClose}>
         <View style={[styles.container, { backgroundColor: colors.bgPrimary }]}>
-          <Text style={[styles.message, { color: colors.textPrimary }]}>
-            Camera permission required
-          </Text>
+          <Text style={[styles.message, { color: colors.textPrimary }]}>扫码登录需要使用相机</Text>
           <TouchableOpacity style={styles.button} onPress={requestPermission}>
-            <Text style={styles.buttonText}>Grant Permission</Text>
+            <Text style={styles.buttonText}>允许访问相机</Text>
           </TouchableOpacity>
         </View>
       </Modal>
@@ -65,7 +62,11 @@ function QrScannerInner({ visible, onClose, onScan }: QrScannerProps) {
           onBarcodeScanned={({ data }) => handleBarCodeScanned(data)}
         />
         <View style={styles.overlay}>
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+          <TouchableOpacity
+            style={styles.closeButton}
+            onPress={onClose}
+            accessibilityLabel="关闭扫码"
+          >
             <Ionicons name="close" size={24} color="white" />
           </TouchableOpacity>
           <View style={styles.frame} />
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   button: {
-    backgroundColor: '#8B9A7D',
+    backgroundColor: '#17634F',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
@@ -124,7 +125,7 @@ const styles = StyleSheet.create({
     width: 250,
     height: 250,
     borderWidth: 2,
-    borderColor: '#8B9A7D',
+    borderColor: '#17634F',
     borderRadius: 16,
   },
 });

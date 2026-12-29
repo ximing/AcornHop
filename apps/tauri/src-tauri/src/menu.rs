@@ -17,16 +17,16 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
     let menu = if cfg!(target_os = "macos") {
         let app_menu = Submenu::with_items(
             app,
-            "Zen Send",
+            "AcornHop",
             true,
             &[
                 &PredefinedMenuItem::about(
                     app,
                     None::<&str>,
                     Some(AboutMetadata {
-                        name: Some("Zen Send".into()),
+                        name: Some("AcornHop".into()),
                         version: Some(version),
-                        copyright: Some("Copyright © 2026 Zen Send".into()),
+                        copyright: Some("Copyright © 2026 AcornHop".into()),
                         website: Some("https://github.com/ximing/zen-send".into()),
                         website_label: Some("GitHub".into()),
                         comments: Some(
@@ -40,7 +40,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
                 &PredefinedMenuItem::hide_others(app, None::<&str>)?,
                 &PredefinedMenuItem::show_all(app, None::<&str>)?,
                 &PredefinedMenuItem::separator(app)?,
-                &MenuItem::with_id(app, "quit", "Quit Zen Send", true, Some("CmdOrCtrl+Q"))?,
+                &MenuItem::with_id(app, "quit", "Quit AcornHop", true, Some("CmdOrCtrl+Q"))?,
             ],
         )?;
         Menu::with_items(app, &[&app_menu, &edit, &view, &window_menu, &help])?
@@ -156,7 +156,7 @@ fn help_menu(app: &AppHandle) -> tauri::Result<Submenu<tauri::Wry>> {
         true,
         &[
             &MenuItem::with_id(app, "github", "Visit GitHub", true, None::<&str>)?,
-            &MenuItem::with_id(app, "about-dialog", "About Zen Send", true, None::<&str>)?,
+            &MenuItem::with_id(app, "about-dialog", "About AcornHop", true, None::<&str>)?,
         ],
     )
 }
@@ -202,7 +202,7 @@ fn handle_menu(app: &AppHandle, event: MenuEvent) {
                 .message(format!(
                     "Version: {version}\nCross-platform clipboard, text, and file transfer tool"
                 ))
-                .title("About Zen Send")
+                .title("About AcornHop")
                 .kind(MessageDialogKind::Info)
                 .show(|_| {});
         }

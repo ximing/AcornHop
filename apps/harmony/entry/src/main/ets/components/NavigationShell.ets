@@ -171,6 +171,26 @@ export struct NavigationShell {
     } else {
       // Full Sidebar (tablet expanded) or Slide-over Drawer (phone compact)
       Column() {
+        Row({ space: 10 }) {
+          Image($r('app.media.acornhop'))
+            .width(40)
+            .height(40)
+            .accessibilityLevel('no')
+          Column({ space: 1 }) {
+            Text('搬栗鼠')
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(this.palette.textPrimary)
+            Text('AcornHop')
+              .fontSize(12)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(this.palette.brandWarm)
+          }
+          .alignItems(HorizontalAlign.Start)
+        }
+        .width('100%')
+        .padding({ left: 16, right: 16, top: 18, bottom: 6 })
+
         // User info row
         Row({ space: 12 }) {
           this.AvatarCircle(38)

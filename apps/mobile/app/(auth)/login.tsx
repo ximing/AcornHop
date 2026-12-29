@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   View,
+  ScrollView,
+  Image,
   Text,
   TextInput,
   TouchableOpacity,
@@ -12,6 +14,7 @@ import {
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useService, observer } from '@rabjs/react';
+import mascot from '../../assets/mascot-hop.png';
 import { AuthService, OidcCancelledError } from '../../src/services/auth.service';
 import { ThemeService } from '../../src/services/theme.service';
 import QrScanner from '../../src/components/qr-scanner';
@@ -65,7 +68,7 @@ function LoginScreen() {
       await authService.setTokens(tokens);
       router.replace('/(main)');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'QR login failed');
+      setError(err instanceof Error ? err.message : '扫码登录失败');
     } finally {
       setIsLoading(false);
     }
@@ -73,7 +76,7 @@ function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      setError('Please fill in all fields');
+      setError('请填写邮箱和密码');
       return;
     }
 
@@ -84,7 +87,7 @@ function LoginScreen() {
       await authService.login({ email, password }, serverUrl);
       router.replace('/(main)');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+      setError(err instanceof Error ? err.message : '登录失败，请重试');
     } finally {
       setIsLoading(false);
     }
@@ -112,9 +115,14 @@ function LoginScreen() {
       style={[styles.container, { backgroundColor: colors.bgPrimary }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <View style={styles.content}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Zen Send</Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Sign in to continue</Text>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Image source={mascot} style={styles.mascot} resizeMode="contain" accessible={false} />
+        <Text style={[styles.title, { color: colors.textPrimary }]}>
+          搬栗鼠 <Text style={[styles.englishName, { color: colors.brandWarm }]}>AcornHop</Text>
+        </Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+          传文件，发文字，随手记笔记
+        </Text>
 
         {error && (
           <View style={[styles.errorContainer, { backgroundColor: colors.accentSoft }]}>
@@ -123,7 +131,7 @@ function LoginScreen() {
         )}
 
         <View style={styles.form}>
-          <Text style={[styles.label, { color: colors.textSecondary }]}>Server URL</Text>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>服务器地址</Text>
           <TextInput
             style={[
               styles.input,
@@ -141,7 +149,7 @@ function LoginScreen() {
             autoCorrect={false}
           />
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>Email</Text>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>邮箱</Text>
           <TextInput
             style={[
               styles.input,
@@ -160,7 +168,7 @@ function LoginScreen() {
             keyboardType="email-address"
           />
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>Password</Text>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>密码</Text>
           <TextInput
             style={[
               styles.input,
@@ -172,7 +180,7 @@ function LoginScreen() {
             ]}
             value={password}
             onChangeText={setPassword}
-            placeholder="Enter password"
+            placeholder="请输入密码"
             placeholderTextColor={colors.textMuted}
             secureTextEntry
           />
@@ -189,7 +197,7 @@ function LoginScreen() {
             {isLoading ? (
               <ActivityIndicator color={colors.bgSurface} />
             ) : (
-              <Text style={[styles.buttonText, { color: colors.bgSurface }]}>Sign In</Text>
+              <Text style={[styles.buttonText, { color: colors.bgSurface }]}>登录</Text>
             )}
           </TouchableOpacity>
 
@@ -226,10 +234,10 @@ function LoginScreen() {
             onPress={() => setShowQrScanner(true)}
             disabled={busy}
           >
-            <Text style={[styles.qrButtonText, { color: colors.accent }]}>SCAN QR CODE</Text>
+            <Text style={[styles.qrButtonText, { color: colors.accent }]}>扫码登录</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </ScrollView>
 
       <QrScanner
         visible={showQrScanner}
@@ -245,12 +253,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
+    paddingVertical: 24,
     justifyContent: 'center',
     paddingHorizontal: 24,
   },
+  mascot: {
+    width: 130,
+    height: 104,
+    alignSelf: 'center',
+    marginBottom: 8,
+  },
+  englishName: {
+    fontSize: 19,
+    fontWeight: '700',
+  },
   title: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: '600',
     textAlign: 'center',
     marginBottom: 8,

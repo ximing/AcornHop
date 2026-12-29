@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# 从 assets/*.svg 生成各平台品牌图标。
+# 从 assets/*.svg 和吉祥物 PNG 生成各平台品牌图标及插画。
 # 依赖：ImageMagick（magick）、librsvg（rsvg-convert）。
 # 用法：assets/generate-icon.sh [--skip-tauri]
 
@@ -31,9 +31,16 @@ mkdir -p "${WEB_PUBLIC}"
 render "${SCRIPT_DIR}/logo.svg" "${SCRIPT_DIR}/logo.png" 1024
 render "${SCRIPT_DIR}/logo-dark.svg" "${SCRIPT_DIR}/logo-dark.png" 1024
 
-# Web：界面备用图、浏览器 favicon、PWA 与 Apple 触控图标。
+# 分层图标共用留有安全边距的前景，圆形裁剪时也能保留耳尖和尾巴。
+render "${SCRIPT_DIR}/adaptive-icon.svg" "${SCRIPT_DIR}/adaptive-icon.png" 1024
+magick -size 1024x1024 'xc:#125345' -strip "${SCRIPT_DIR}/app-icon-background.png"
+magick "${SCRIPT_DIR}/app-icon-background.png" "${SCRIPT_DIR}/adaptive-icon.png" \
+  -compose over -composite -resize 512x512 -strip "${WEB_PUBLIC}/icon-maskable-512.png"
+
+# Web 应用图标和浏览器标签。
 render "${SCRIPT_DIR}/logo.svg" "${ROOT_DIR}/apps/web/src/assets/logo.png" 512
 render "${SCRIPT_DIR}/logo-dark.svg" "${ROOT_DIR}/apps/web/src/assets/logo-dark.png" 512
+render "${SCRIPT_DIR}/logo.svg" "${ROOT_DIR}/apps/web/src/assets/icon.png" 512
 cp "${SCRIPT_DIR}/logo.svg" "${WEB_PUBLIC}/favicon.svg"
 render "${SCRIPT_DIR}/logo.svg" "${WEB_PUBLIC}/favicon-32.png" 32
 render "${SCRIPT_DIR}/logo.svg" "${TMP_DIR}/favicon-16.png" 16
@@ -47,17 +54,34 @@ render "${SCRIPT_DIR}/app-icon.svg" "${WEB_PUBLIC}/apple-touch-icon.png" 180
 render "${SCRIPT_DIR}/app-icon.svg" "${WEB_PUBLIC}/icon-192.png" 192
 render "${SCRIPT_DIR}/app-icon.svg" "${WEB_PUBLIC}/icon-512.png" 512
 
-# Expo：完整图标、自适应前景与启动页共用同一个 Z 节点图形。
+# Expo：系统图标、前景和启动图共用松鼠标志。
 render "${SCRIPT_DIR}/app-icon.svg" "${ROOT_DIR}/apps/mobile/assets/icon.png" 1024
-render "${SCRIPT_DIR}/adaptive-icon.svg" "${ROOT_DIR}/apps/mobile/assets/adaptive-icon.png" 1024
+cp "${SCRIPT_DIR}/adaptive-icon.png" "${ROOT_DIR}/apps/mobile/assets/adaptive-icon.png"
 render "${SCRIPT_DIR}/splash.svg" "${ROOT_DIR}/apps/mobile/assets/splash.png" 1024
 
 # Tauri：桌面、iOS 与 Android 图标由同一份 manifest 派生。
-render "${SCRIPT_DIR}/adaptive-icon.svg" "${SCRIPT_DIR}/adaptive-icon.png" 1024
 render "${SCRIPT_DIR}/logo.svg" "${ROOT_DIR}/apps/tauri/app-icon.png" 1024
 # macOS Dock 使用独立留白，避免图标视觉尺寸大于其他应用。
 render "${SCRIPT_DIR}/macos-icon.svg" "${TMP_DIR}/macos-icon.png" 1024
-magick -size 1024x1024 'xc:#8B9A7D' "${SCRIPT_DIR}/app-icon-background.png"
+
+# HarmonyOS 在应用列表和启动页分别读取两组分层图标。
+HARMONY="${ROOT_DIR}/apps/harmony"
+ENTRY_MEDIA="${HARMONY}/entry/src/main/resources/base/media"
+for dir in "${HARMONY}/AppScope/resources/base/media" "${ENTRY_MEDIA}"; do
+  cp "${SCRIPT_DIR}/app-icon-background.png" "${dir}/app_icon_background.png"
+  cp "${SCRIPT_DIR}/adaptive-icon.png" "${dir}/app_icon_foreground.png"
+done
+render "${SCRIPT_DIR}/logo.svg" "${ENTRY_MEDIA}/acornhop.png" 192
+
+# 插画按端导出，端内仅打包用到的资源。
+for pose in hop notes; do
+  magick "${SCRIPT_DIR}/mascot-${pose}.png" -resize '512x512>' -strip -quality 93 \
+    "${WEB_PUBLIC}/mascot-${pose}.webp"
+  cp "${WEB_PUBLIC}/mascot-${pose}.webp" "${ENTRY_MEDIA}/mascot_${pose}.webp"
+done
+
+magick "${SCRIPT_DIR}/mascot-hop.png" -resize '384x384>' -strip \
+  "${ROOT_DIR}/apps/mobile/assets/mascot-hop.png"
 
 if [[ "${1:-}" != "--skip-tauri" ]]; then
   TAURI_CLI="${ROOT_DIR}/apps/tauri/node_modules/.bin/tauri"
@@ -71,4 +95,4 @@ if [[ "${1:-}" != "--skip-tauri" ]]; then
   fi
 fi
 
-printf 'Zen Send 品牌图标已生成。\n'
+printf '搬栗鼠 AcornHop 图标和插画已生成。\n'

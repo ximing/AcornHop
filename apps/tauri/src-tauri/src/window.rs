@@ -101,7 +101,7 @@ pub fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
     } else {
         let parsed: Url = page.parse().expect("invalid ZEN_SEND_WEB_URL");
         WebviewWindowBuilder::new(app, "main", WebviewUrl::External(parsed))
-            .title("Zen Send")
+            .title("AcornHop")
             .min_inner_size(460.0, 600.0)
     };
 

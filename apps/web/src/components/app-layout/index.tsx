@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { observer, useService } from '@rabjs/react';
-import { CheckCircle, Download, X } from 'lucide-react';
+import { CheckCircle, X } from 'lucide-react';
 import { useIsWide } from '../../hooks/use-is-wide';
 import { AuthService } from '../../services/auth.service';
 import { NoteService } from '../../services/note.service';
@@ -149,7 +149,12 @@ function AppLayoutInner() {
           {/* Content */}
           {downloads.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center">
-              <Download size={48} className="text-[var(--text-muted)] mb-3" />
+              <img
+                alt=""
+                src="/mascot-hop.webp"
+                loading="lazy"
+                className="mb-4 h-24 w-32 object-contain"
+              />
               <p className="text-sm text-[var(--text-muted)]">暂无下载记录</p>
             </div>
           ) : (

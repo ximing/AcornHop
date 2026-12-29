@@ -1,9 +1,10 @@
-// Capture real ArkUI Previewer screenshots of Zen Send across phone, foldable, and tablet sizes.
+// Capture real ArkUI Previewer screenshots of AcornHop across phone, foldable, and tablet sizes.
 // Uses an isolated temporary staging copy with synthetic demo data so production source stays clean.
 // Usage:
 //   node apps/harmony/scripts/preview.mjs          # capture all (login, transfers, notes)
 //   node apps/harmony/scripts/preview.mjs notes    # capture notes previews only
 //   node apps/harmony/scripts/preview.mjs transfers
+//   node apps/harmony/scripts/preview.mjs empty    # first transfer on a narrow phone
 import {
   cpSync,
   closeSync,
@@ -98,7 +99,7 @@ function createStagedProject(mode) {
       },
       {
         id: 'n3',
-        title: 'Zen Send 跨端协议核对',
+        title: '搬栗鼠跨端协议核对',
         updatedAt: ${nowSec - 172800},
         titleMatch: false,
         matches: [{
@@ -171,10 +172,11 @@ function createStagedProject(mode) {
     this.notes = [
       { id: 'n1', title: '鸿蒙多端适配清单', sortOrder: 1, updatedAt: ${nowSec - 180} },
       { id: 'n2', title: '周末出行装备备忘', sortOrder: 2, updatedAt: ${nowSec - 7200} },
-      { id: 'n3', title: 'Zen Send 跨端协议核对', sortOrder: 3, updatedAt: ${nowSec - 172800} },
+      { id: 'n3', title: '搬栗鼠跨端协议核对', sortOrder: 3, updatedAt: ${nowSec - 172800} },
       { id: 'n4', title: '会议纪要 · 12 月版本规划', sortOrder: 4, updatedAt: ${nowSec - 432000} },
       { id: 'n5', title: '常用终端命令与排障速记', sortOrder: 5, updatedAt: ${nowSec - 950000} }
     ];
+    ${mode === 'empty' ? 'this.transfers = [];' : ''}
     ${noteSearchSeed}
     this.isReady = true;
     this.emitChange();
@@ -405,7 +407,7 @@ async function main() {
     }
   }
 
-  if (groupFilter === 'all' || groupFilter === 'notes-extra') {
+  if (['all', 'notes', 'notes-extra'].includes(groupFilter)) {
     const notesSearchStage = createStagedProject('notes-search');
     try {
       await captureFrame(notesSearchStage.appDir, notesSearchStage.staging, {
@@ -435,7 +437,7 @@ async function main() {
     }
   }
 
-  if (groupFilter === 'notes') {
+  if (groupFilter === 'all' || groupFilter === 'notes') {
     const notesLightStage = createStagedProject('notes-light');
     try {
       await captureFrame(notesLightStage.appDir, notesLightStage.staging, {
@@ -465,33 +467,21 @@ async function main() {
     } finally {
       rmSync(notesLightStage.staging, { recursive: true, force: true });
     }
+  }
 
-    const notesSearchStage = createStagedProject('notes-search');
+  if (groupFilter === 'all' || groupFilter === 'empty') {
+    const stage = createStagedProject('empty');
     try {
-      await captureFrame(notesSearchStage.appDir, notesSearchStage.staging, {
-        name: 'preview-notes-search-phone',
-        width: 390,
-        height: 844,
+      await captureFrame(stage.appDir, stage.staging, {
+        name: 'preview-empty-phone',
+        width: 320,
+        height: 640,
         dark: false,
         device: 'phone',
         foldable: false,
       });
     } finally {
-      rmSync(notesSearchStage.staging, { recursive: true, force: true });
-    }
-
-    const notesDarkStage = createStagedProject('notes-dark');
-    try {
-      await captureFrame(notesDarkStage.appDir, notesDarkStage.staging, {
-        name: 'preview-notes-tablet-dark',
-        width: 1180,
-        height: 820,
-        dark: true,
-        device: 'tablet',
-        foldable: false,
-      });
-    } finally {
-      rmSync(notesDarkStage.staging, { recursive: true, force: true });
+      rmSync(stage.staging, { recursive: true, force: true });
     }
   }
 }

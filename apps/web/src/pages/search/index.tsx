@@ -6,7 +6,6 @@ import { HomeService, type TimeFilter } from '../home/home.service';
 import { ToastService } from '../../components/toast/toast.service';
 import { downloadTransferFile } from '../../lib/save-download';
 import TransferItem from '../../components/transfer-item';
-import type { TransferSession } from '@zen-send/shared';
 
 const TIME_FILTERS: { label: string; value: TimeFilter }[] = [
   { label: '全部', value: 'all' },
@@ -70,7 +69,7 @@ function SearchPage() {
             className={`px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors
               ${
                 timeFilter === filter.value
-                  ? 'bg-[var(--accent)] text-white'
+                  ? 'bg-[var(--accent)] text-[var(--on-primary)]'
                   : 'bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
               }`}
           >

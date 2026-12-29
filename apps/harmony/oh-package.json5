@@ -2,6 +2,6 @@
   "modelVersion": "6.0.2",
   "name": "zen-send",
   "version": "1.0.11",
-  "description": "Zen Send HarmonyOS native client",
+  "description": "AcornHop HarmonyOS native client",
   "dependencies": {}
 }

@@ -220,13 +220,19 @@ export struct TransferFeedPane {
       }
 
       Row({ space: 8 }) {
+        if (this.showMobileHeader) {
+          Image($r('app.media.acornhop'))
+            .width(30)
+            .height(30)
+            .accessibilityLevel('no')
+        }
         Text('文件传输')
-          .fontSize(24)
+          .fontSize(this.showMobileHeader ? 21 : 24)
           .fontWeight(FontWeight.Bold)
           .fontColor(this.palette.textPrimary)
           .maxLines(1)
           .minFontSize(17)
-          .maxFontSize(24)
+          .maxFontSize(this.showMobileHeader ? 21 : 24)
         Circle()
           .width(8)
           .height(8)
@@ -392,7 +398,7 @@ export struct TransferFeedPane {
   private ComposerToolbar() {
     Column({ space: 8 }) {
       Row({ space: 10 }) {
-        TextArea({ text: this.draftText, placeholder: '输入要发送的文字' })
+        TextArea({ text: this.draftText, placeholder: '发送文字或链接' })
           .layoutWeight(1)
           .constraintSize({ minHeight: 44, maxHeight: 108 })
           .fontSize(16)
@@ -487,15 +493,13 @@ export struct TransferFeedPane {
         Refresh({ refreshing: this.refreshing }) {
           if (this.getFilteredTransfers().length === 0) {
             Column({ space: 12 }) {
-              Stack() {
-                SymbolGlyph($r('sys.symbol.arrow_left_arrow_right'))
-                  .fontSize(36)
-                  .fontColor([this.palette.action])
+              if (this.showMobileHeader && !this.isTabletop) {
+                Image($r('app.media.mascot_hop'))
+                  .width(150)
+                  .height(122)
+                  .objectFit(ImageFit.Contain)
+                  .accessibilityLevel('no')
               }
-              .width(80)
-              .height(80)
-              .borderRadius(28)
-              .backgroundColor(this.palette.accentSoft)
               Text(this.filter === 'all' ? '还没有传输记录' : this.filter === 'file' ? '暂无文件' : '暂无文本')
                 .fontSize(18)
                 .fontWeight(FontWeight.Medium)
@@ -509,7 +513,7 @@ export struct TransferFeedPane {
                     void this.store.loadOlderTransfers();
                   })
               } else {
-                Text('选择文件、照片或输入文字即可发送')
+                Text('从下方发送文件、照片或文字')
                   .fontSize(14)
                   .fontColor(this.palette.secondaryLabel)
               }

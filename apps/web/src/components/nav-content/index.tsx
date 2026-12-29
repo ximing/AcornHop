@@ -71,16 +71,21 @@ function NavContentInner({ onNavigate }: NavContentProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="flex h-16 shrink-0 items-center justify-between px-4">
+      <div className="flex h-[76px] shrink-0 items-center justify-between px-4">
         <button
           type="button"
           onClick={handleHome}
           className="flex items-center gap-2.5 rounded-lg text-left"
           aria-label="返回文件传输"
         >
-          <BrandLogo size={32} className="shrink-0" />
-          <span className="text-[16px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-            Zen Send
+          <BrandLogo size={40} className="shrink-0" />
+          <span className="flex flex-col">
+            <span className="text-[17px] font-bold leading-5 text-[var(--text-primary)]">
+              搬栗鼠
+            </span>
+            <span lang="en" className="text-xs font-semibold text-[var(--brand-warm)]">
+              AcornHop
+            </span>
           </span>
         </button>
         {onNavigate && (

@@ -1,8 +1,8 @@
 [package]
 name = "zen-send-desktop"
 version = "1.0.11"
-description = "Zen Send desktop shell"
-authors = ["Zen Send"]
+description = "AcornHop desktop shell"
+authors = ["AcornHop"]
 edition = "2021"
 license = "MIT"
 rust-version = "1.77.2"

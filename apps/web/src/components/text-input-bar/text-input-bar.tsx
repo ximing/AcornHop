@@ -56,14 +56,21 @@ export const TextInputBar = observer(function TextInputBar({ onPickFiles }: Text
   const canSend = text.trim().length > 0 && !isSending;
 
   return (
-    <div className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[0_10px_36px_-24px_rgba(44,44,44,0.28)] transition-[border-color,box-shadow] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent-soft)] focus-within:shadow-[0_12px_40px_-24px_rgba(44,44,44,0.36)]">
+    <div className="relative rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[0_10px_36px_-24px_rgba(44,44,44,0.28)] transition-[border-color,box-shadow] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent-soft)] focus-within:shadow-[0_12px_40px_-24px_rgba(44,44,44,0.36)]">
+      {!text && homeService.transfers.length > 0 && (
+        <img
+          alt=""
+          src="/mascot-hop.webp"
+          className="pointer-events-none absolute right-4 top-2 hidden h-12 w-16 select-none object-contain sm:block"
+        />
+      )}
       <textarea
         ref={textareaRef}
         rows={1}
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="输入要发送的文字…"
+        placeholder="发送文字或链接到其他设备…"
         aria-label="输入要发送的文字"
         style={{ outline: 'none' }}
         className="max-h-36 min-h-[48px] w-full resize-none overflow-y-auto border-none bg-transparent px-2 py-2 text-[15px] leading-6 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
@@ -75,7 +82,7 @@ export const TextInputBar = observer(function TextInputBar({ onPickFiles }: Text
             type="button"
             onClick={onPickFiles}
             title="选择文件"
-            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-[10px] px-2.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-[10px] px-2.5 text-[13px] font-medium bg-[var(--accent-soft)] text-[var(--accent)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
           >
             <Paperclip size={17} />
             <span>添加文件</span>

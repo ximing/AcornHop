@@ -56,7 +56,7 @@ export struct LoginView {
       }
       const parsed = parseQrLoginData(raw);
       if (!parsed) {
-        this.errorMessage = '无效的 Zen Send 登录二维码';
+        this.errorMessage = '无效的搬栗鼠登录二维码';
         return;
       }
       this.isLoading = true;
@@ -73,25 +73,23 @@ export struct LoginView {
 
   @Builder
   private BrandBlock() {
-    Column({ space: 12 }) {
-      Stack() {
-        Image($r('app.media.app_icon_background'))
-          .width(72)
-          .height(72)
-        Image($r('app.media.app_icon_foreground'))
-          .width(72)
-          .height(72)
+    Column({ space: 8 }) {
+      Image($r('app.media.mascot_hop'))
+        .width(this.windowWidthVp >= 840 ? 244 : 130)
+        .height(this.windowWidthVp >= 840 ? 206 : 104)
+        .objectFit(ImageFit.Contain)
+        .accessibilityLevel('no')
+      Row({ space: 10 }) {
+        Text('搬栗鼠')
+          .fontSize(28)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(this.palette.textPrimary)
+        Text('AcornHop')
+          .fontSize(19)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(this.palette.brandWarm)
       }
-      .width(72)
-      .height(72)
-      .borderRadius(18)
-      .clip(true)
-      Text('Zen Send')
-        .fontSize(30)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(this.palette.textPrimary)
-        .letterSpacing(0.5)
-      Text(this.isRegisterMode ? '创建账号以跨设备传输' : '跨平台剪贴板、文件与协作笔记')
+      Text(this.isRegisterMode ? '创建账号，连接你的设备' : '传文件，发文字，随手记笔记')
         .fontSize(14)
         .fontColor(this.palette.textSecondary)
         .textAlign(TextAlign.Center)

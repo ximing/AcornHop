@@ -2,15 +2,15 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "Zen Send HarmonyOS client"
+      "value": "搬栗鼠鸿蒙客户端"
     },
     {
       "name": "entry_ability_desc",
-      "value": "Zen Send cross-platform transfer and notes"
+      "value": "搬栗鼠跨设备传输与笔记"
     },
     {
       "name": "entry_ability_label",
-      "value": "Zen Send"
+      "value": "搬栗鼠"
     }
   ]
 }

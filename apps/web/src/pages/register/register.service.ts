@@ -35,22 +35,22 @@ export class RegisterService extends Service {
 
   async register(): Promise<boolean> {
     if (!this.email || !this.password || !this.confirmPassword) {
-      this.error = 'Please fill in all fields';
+      this.error = '请填写完整信息';
       return false;
     }
 
     if (!this.isValidEmail(this.email)) {
-      this.error = 'Please enter a valid email address';
+      this.error = '请输入有效的邮箱地址';
       return false;
     }
 
     if (this.password !== this.confirmPassword) {
-      this.error = 'Passwords do not match';
+      this.error = '两次输入的密码不一致';
       return false;
     }
 
     if (this.password.length < 6) {
-      this.error = 'Password must be at least 6 characters';
+      this.error = '密码至少需要 6 个字符';
       return false;
     }
 
@@ -64,7 +64,7 @@ export class RegisterService extends Service {
       });
       return true;
     } catch (e) {
-      this.error = e instanceof Error ? e.message : 'Registration failed';
+      this.error = e instanceof Error ? e.message : '注册失败，请重试';
       return false;
     } finally {
       this.isLoading = false;

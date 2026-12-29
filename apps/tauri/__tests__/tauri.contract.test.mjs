@@ -17,7 +17,7 @@ describe('Tauri desktop contract', () => {
 
   it('loads the hosted site in production and vite on 5274 in dev', () => {
     assert.equal(conf.identifier, 'com.zensend.app');
-    assert.equal(conf.productName, 'Zen Send');
+    assert.equal(conf.productName, 'AcornHop');
     assert.equal(conf.build.devUrl, 'http://localhost:5274');
     assert.equal(conf.build.frontendDist, 'https://zs.aimo.plus');
     assert.equal(conf.build.beforeDevCommand, 'node scripts/before-dev.mjs');

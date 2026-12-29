@@ -1,15 +1,21 @@
-# Zen Send
+# AcornHop 搬栗鼠
 
-Cross-platform clipboard, text, and file transfer tool (like LocalSend)
+<img src="assets/logo.svg" width="88" alt="AcornHop">
+
+Share files, send text, and sync notes across your phone, tablet, and computer.
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS%20%7C%20Web-blue" alt="Platforms">
+  <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20HarmonyOS%20%7C%20Android%20%7C%20iOS%20%7C%20Web-blue" alt="Platforms">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
 </p>
 
+[HarmonyOS](apps/harmony/README.md) · [Web transfers](apps/web/docs/acornhop-light.png) · [Mascot](assets/mascot-hop.png)
+
+Open `docs/acornhop.html` locally to compare sign-in, transfers, notes, and dark mode on HarmonyOS and the web.
+
 ## Features
 
-- **Cross-Platform** - Supports Windows, macOS, Linux, Android, iOS, and Web browsers
+- **Cross-Platform** - Supports Windows, macOS, Linux, HarmonyOS, Android, iOS, and Web browsers
 - **File Transfer** - Large file support via S3 chunked multipart upload
 - **Clipboard Sync** - Synchronize clipboard content across devices
 - **Real-Time Communication** - Instant device discovery and transfer notifications via Socket.io

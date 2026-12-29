@@ -70,7 +70,7 @@ function QRCodeDialog({ url, open, onClose }: QRCodeDialogProps) {
 
         <button
           onClick={onClose}
-          className="w-full shrink-0 px-4 py-2.5 bg-[var(--primary)] text-white rounded-xl hover:bg-[var(--primary)]/90 transition-colors"
+          className="w-full shrink-0 px-4 py-2.5 bg-[var(--primary)] text-[var(--on-primary)] rounded-xl hover:bg-[var(--primary)]/90 transition-colors"
         >
           关闭
         </button>

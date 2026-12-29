@@ -143,7 +143,7 @@ export struct TransferDetailPane {
     this.sharing = true;
     try {
       if (first.type === 'text' && first.content) {
-        await shareTextOrLink(context, first.content, 'Zen Send');
+        await shareTextOrLink(context, first.content, '搬栗鼠');
         return;
       }
       const localPath = await this.store.ensureDownloadedLocalPath(this.transfer);
@@ -202,10 +202,11 @@ export struct TransferDetailPane {
     if (!this.transfer || !this.getFirstItem()) {
       // Split-pane empty inspector state on foldable / tablet
       Column({ space: 14 }) {
-        Image($r('app.media.ic_transfer'))
-          .width(40)
-          .height(40)
-          .fillColor(this.palette.textMuted)
+        Image($r('app.media.mascot_hop'))
+          .width(174)
+          .height(146)
+          .objectFit(ImageFit.Contain)
+          .accessibilityLevel('no')
         Text('选择一条传输记录查看详情')
           .fontSize(15)
           .fontWeight(FontWeight.Medium)

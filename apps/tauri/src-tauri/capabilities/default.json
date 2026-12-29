@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "Desktop shell commands for the remote Zen Send web app",
+  "description": "Desktop shell commands for the remote AcornHop web app",
   "windows": ["main"],
   "local": true,
   "remote": {

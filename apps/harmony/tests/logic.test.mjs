@@ -300,7 +300,8 @@ test('ThemeTokens: resolves light, dark, and system theme preferences', () => {
   assert.equal(themeTokens.resolveThemeMode('system', false), 'light');
   assert.equal(themeTokens.resolveThemeMode('system', true), 'dark');
   assert.equal(themeTokens.resolveThemeMode('dark', false), 'dark');
-  assert.equal(themeTokens.resolvePalette('light', true).bgPrimary, '#F7F5F2');
-  assert.equal(themeTokens.resolvePalette('dark', false).bgPrimary, '#1C1C1E');
-  assert.equal(themeTokens.resolvePalette('light', false).accent, '#8B9A7D');
+  assert.equal(themeTokens.resolvePalette('light', true).bgPrimary, '#F8F7F2');
+  assert.equal(themeTokens.resolvePalette('dark', false).bgPrimary, '#14221E');
+  assert.equal(themeTokens.resolvePalette('light', false).accent, '#17634F');
+  assert.equal(themeTokens.resolvePalette('system', true).onAccent, '#102E23');
 });

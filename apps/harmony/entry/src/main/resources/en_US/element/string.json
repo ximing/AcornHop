@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "AcornHop HarmonyOS client"
+    },
+    {
+      "name": "entry_ability_desc",
+      "value": "AcornHop cross-platform transfer and notes"
+    },
+    {
+      "name": "entry_ability_label",
+      "value": "AcornHop"
+    }
+  ]
+}

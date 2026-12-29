@@ -52,7 +52,7 @@ export class LoginService extends Service {
 
   async login(): Promise<boolean> {
     if (!this.email || !this.password) {
-      this.error = 'Please fill in all fields';
+      this.error = '请填写完整信息';
       return false;
     }
 
@@ -67,7 +67,7 @@ export class LoginService extends Service {
       });
       return true;
     } catch (e) {
-      this.error = e instanceof Error ? e.message : 'Login failed';
+      this.error = e instanceof Error ? e.message : '登录失败，请重试';
       return false;
     } finally {
       this.isLoading = false;

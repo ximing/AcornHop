@@ -608,7 +608,7 @@ struct Index {
             })
 
           Column({ space: 14 }) {
-            Text('发送到 Zen Send')
+            Text('发送到搬栗鼠')
               .fontSize(16)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.getPalette().textPrimary)

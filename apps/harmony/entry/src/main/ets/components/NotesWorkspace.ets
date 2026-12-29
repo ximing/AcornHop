@@ -308,10 +308,13 @@ export struct NotesWorkspace {
         .justifyContent(FlexAlign.Center)
       } else if (this.notes.length === 0) {
         Column({ space: 14 }) {
-          Image($r('app.media.ic_note'))
-            .width(44)
-            .height(44)
-            .fillColor(this.palette.secondaryLabel)
+          if (!this.showSplit) {
+            Image($r('app.media.mascot_notes'))
+              .width(146)
+              .height(138)
+              .objectFit(ImageFit.Contain)
+              .accessibilityLevel('no')
+          }
           Text('还没有笔记')
             .fontSize(14)
             .fontColor(this.palette.textSecondary)
@@ -389,11 +392,12 @@ export struct NotesWorkspace {
   private NoteEditorPane() {
     if (this.activeNoteId.length === 0) {
       Column({ space: 12 }) {
-        Image($r('app.media.ic_note'))
-          .width(42)
-          .height(42)
-          .fillColor(this.palette.secondaryLabel)
-        Text('选择一篇笔记开始协同编辑')
+        Image($r('app.media.mascot_notes'))
+          .width(168)
+          .height(154)
+          .objectFit(ImageFit.Contain)
+          .accessibilityLevel('no')
+        Text(this.notes.length > 0 ? '选择一篇笔记开始协同编辑' : '记下第一个想法')
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.textPrimary)

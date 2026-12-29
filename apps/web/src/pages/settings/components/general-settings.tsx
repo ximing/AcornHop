@@ -63,7 +63,9 @@ export default function GeneralSettings() {
       const acc = recordedKeysRef.current;
       if (!acc) return;
       // 检查 acc 里是否包含非修饰键（即有主键部分）
-      const hasNonModifier = acc.split('+').some((p) => !['CommandOrControl', 'Ctrl', 'Alt', 'Shift'].includes(p));
+      const hasNonModifier = acc
+        .split('+')
+        .some((p) => !['CommandOrControl', 'Ctrl', 'Alt', 'Shift'].includes(p));
       if (hasNonModifier) {
         setIsRecording(false);
         setRecordedKeys('');
@@ -115,7 +117,7 @@ export default function GeneralSettings() {
           <label className="text-sm font-medium text-[var(--text-secondary)]">全局唤起快捷键</label>
         </div>
         <p className="text-xs text-[var(--text-muted)]">
-          设置后，在任意位置按下快捷键即可唤起 Zen Send 窗口
+          设置后，在任意位置按下快捷键即可唤起搬栗鼠窗口
         </p>
 
         <div className="flex items-center gap-2">

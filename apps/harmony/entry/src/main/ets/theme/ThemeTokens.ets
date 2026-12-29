@@ -17,6 +17,7 @@ export interface ThemePalette {
   fileTile: string;
   accent: string;
   accentSoft: string;
+  brandWarm: string;
   success: string;
   danger: string;
   overlay: string;
@@ -24,47 +25,49 @@ export interface ThemePalette {
 }
 
 export const LIGHT_PALETTE: ThemePalette = {
-  bgPrimary: '#F7F5F2',
-  action: '#306C56',
+  bgPrimary: '#F8F7F2',
+  action: '#17634F',
   onAction: '#FFFFFF',
-  secondaryLabel: '#666B68',
-  segmentTrack: '#EAEAE6',
+  secondaryLabel: '#536B60',
+  segmentTrack: '#E2EAE2',
   fileTile: '#EAF2FF',
   bgSurface: '#FFFFFF',
-  bgElevated: '#F5F5F5',
-  textPrimary: '#2C2C2C',
-  textSecondary: '#9A958F',
-  textMuted: '#B5AFA8',
-  borderDefault: '#DDD8D0',
-  borderSubtle: '#EDEBE7',
-  accent: '#8B9A7D',
-  accentSoft: '#208B9A7D',
-  success: '#22C55E',
+  bgElevated: '#E8F0E9',
+  textPrimary: '#20372F',
+  textSecondary: '#536B60',
+  textMuted: '#65786E',
+  borderDefault: '#D2DFD4',
+  borderSubtle: '#DCE5DC',
+  accent: '#17634F',
+  accentSoft: '#1A17634F',
+  brandWarm: '#AB471C',
+  success: '#198055',
   danger: '#EF4444',
   overlay: '#80000000',
   onAccent: '#FFFFFF',
 };
 
 export const DARK_PALETTE: ThemePalette = {
-  bgPrimary: '#1C1C1E',
-  action: '#90DABB',
-  onAction: '#10372C',
-  secondaryLabel: '#B5B9B6',
-  segmentTrack: '#303033',
+  bgPrimary: '#14221E',
+  action: '#87DBB4',
+  onAction: '#102E23',
+  secondaryLabel: '#B8CBC0',
+  segmentTrack: '#293E35',
   fileTile: '#25364C',
-  bgSurface: '#242426',
-  bgElevated: '#2C2C2E',
-  textPrimary: '#E5E2DC',
-  textSecondary: '#8A8880',
-  textMuted: '#6B6860',
-  borderDefault: '#3A3A3C',
-  borderSubtle: '#2E2E30',
-  accent: '#8B9A7D',
-  accentSoft: '#288B9A7D',
-  success: '#22C55E',
+  bgSurface: '#1E3029',
+  bgElevated: '#293E35',
+  textPrimary: '#F6F3E9',
+  textSecondary: '#B8CBC0',
+  textMuted: '#9AB1A5',
+  borderDefault: '#415D50',
+  borderSubtle: '#344D41',
+  accent: '#87DBB4',
+  accentSoft: '#2487DBB4',
+  brandWarm: '#FFAE73',
+  success: '#73D7A1',
   danger: '#EF4444',
   overlay: '#99000000',
-  onAccent: '#FFFFFF',
+  onAccent: '#102E23',
 };
 
 export function resolveThemeMode(pref: ThemePreference, systemDark: boolean): ThemeMode {
@@ -92,7 +95,7 @@ export function getDeviceColor(deviceType: string): string {
     case 'desktop':
       return '#F97316';
     case 'harmony':
-      return '#8B9A7D';
+      return '#23856B';
     default:
       return '#6B7280';
   }

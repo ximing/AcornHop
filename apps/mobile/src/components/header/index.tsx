@@ -1,6 +1,7 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Image, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useService, observer } from '@rabjs/react';
+import appIcon from '../../../assets/icon.png';
 import { ThemeService } from '../../services/theme.service';
 import { SocketService } from '../../services/socket.service';
 
@@ -25,7 +26,8 @@ function HeaderInner({ onMenuPress, onSearchPress }: HeaderProps) {
         <Ionicons name="menu" size={24} color={colors.textPrimary} />
       </TouchableOpacity>
       <View style={styles.center}>
-        <Text style={[styles.logo, { color: colors.textPrimary }]}>ZEN_SEND</Text>
+        <Image source={appIcon} style={styles.brandIcon} accessible={false} />
+        <Text style={[styles.logo, { color: colors.textPrimary }]}>搬栗鼠</Text>
         <View
           style={[
             styles.statusDot,
@@ -53,9 +55,10 @@ const styles = StyleSheet.create({
     padding: 8,
     minWidth: 44,
   },
-  menuIcon: {
-    fontSize: 20,
-    fontWeight: '500',
+  brandIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 7,
   },
   center: {
     flexDirection: 'row',

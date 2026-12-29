@@ -8,14 +8,15 @@ const SetupContent = observer(() => {
   const service = useService(SetupService);
   const navigate = useNavigate();
 
-  if (!isElectron) {
-    navigate('/');
-    return null;
-  }
-
   useEffect(() => {
-    service.init();
-  }, []);
+    if (isElectron) {
+      service.init();
+    } else {
+      navigate('/', { replace: true });
+    }
+  }, [navigate, service]);
+
+  if (!isElectron) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,24 +32,25 @@ const SetupContent = observer(() => {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-10">
+          <img src="/favicon.svg" width="56" height="56" alt="" className="mx-auto mb-3" />
           <h1 className="text-base font-semibold tracking-widest text-[var(--text-primary)] mb-2">
-            ZEN_SEND
+            搬栗鼠 AcornHop
           </h1>
-          <p className="label">SERVER_CONNECTION</p>
+          <p className="label">连接服务器</p>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Server URL */}
           <div className="space-y-2">
-            <label className="label block">SERVER_URL</label>
+            <label className="label block">服务器地址</label>
             <input
               type="url"
               value={service.serverUrl}
               onChange={(e) => {
                 service.serverUrl = e.target.value;
               }}
-              placeholder="https://zensend.example.com"
+              placeholder="https://zs.aimo.plus"
               className="w-full h-12 px-4 bg-[var(--bg-surface)]
                          rounded-md text-[var(--text-primary)] placeholder-[var(--text-muted)]
                          focus:outline-none focus:outline-2 focus:outline-offset-2 focus:outline-[var(--border-focus)]"
@@ -68,13 +70,13 @@ const SetupContent = observer(() => {
                        hover:bg-[var(--primary-hover)] transition-colors
                        disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {service.isLoading ? 'CONNECTING...' : 'CONNECT'}
+            {service.isLoading ? '连接中…' : '连接'}
           </button>
         </form>
 
         {/* Help text */}
         <p className="text-center text-xs text-[var(--text-muted)] mt-8">
-          Contact your administrator for the server address
+          服务器地址可向管理员获取
         </p>
       </div>
     </div>

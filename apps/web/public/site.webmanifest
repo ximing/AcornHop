@@ -1,11 +1,11 @@
 {
-  "name": "Zen Send",
-  "short_name": "Zen Send",
-  "description": "Cross-device clipboard, text, and file transfer",
+  "name": "搬栗鼠 AcornHop",
+  "short_name": "搬栗鼠",
+  "description": "跨设备传文件、发文字、同步笔记",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F7F5F2",
-  "theme_color": "#8B9A7D",
+  "background_color": "#F8F7F2",
+  "theme_color": "#125345",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -17,7 +17,13 @@
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

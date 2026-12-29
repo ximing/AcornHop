@@ -1,12 +1,12 @@
-# Zen Send 鸿蒙原生版
+# 搬栗鼠 AcornHop 鸿蒙原生版
 
-基于 ArkTS、ArkUI 与 Stage 模型的 Zen Send 鸿蒙原生客户端，面向 HarmonyOS 6.0.2（API 22）及以上的直板手机、折叠屏与平板大屏。
+基于 ArkTS、ArkUI 与 Stage 模型的 搬栗鼠 AcornHop 鸿蒙原生客户端，面向 HarmonyOS 6.0.2（API 22）及以上的直板手机、折叠屏与平板大屏。
 
 ## 实机引擎预览（HarmonyOS 6.0.2 Previewer）
 
-| 登录页（直板手机） | 直板手机（浅色） | 直板手机（深色） |
-| --- | --- | --- |
-| <img src="docs/preview-login-phone.jpg" width="200" alt="登录页"> | <img src="docs/preview-phone-light.jpg" width="200" alt="直板手机浅色"> | <img src="docs/preview-phone-dark.jpg" width="200" alt="直板手机深色"> |
+| 登录页 | 首次传输（320 vp） | 直板手机（浅色） | 直板手机（深色） |
+| --- | --- | --- | --- |
+| <img src="docs/preview-login-phone.jpg" width="200" alt="登录页"> | <img src="docs/preview-empty-phone.jpg" width="200" alt="首次传输"> | <img src="docs/preview-phone-light.jpg" width="200" alt="直板手机浅色"> | <img src="docs/preview-phone-dark.jpg" width="200" alt="直板手机深色"> |
 
 | 折叠屏展开双栏（760×800 vp） | 平板大屏三栏（1180×820 vp，浅色） | 平板大屏三栏（1180×820 vp，深色） |
 | --- | --- | --- |
@@ -33,7 +33,7 @@
 - **笔记**
   - 搜索框位于笔记列表顶部。详情页使用嵌入编辑器的工具栏，点返回或用系统返回手势都回到列表，保留搜索词。
   - 笔记列表、新建、左滑删除、300ms 防抖服务端全文搜索与摘要跳转、原生 ArkWeb 协同编辑器（`/#/notes/embed/:id`，支持高亮定位与令牌刷新自动重载）。
-- **个人设置与外观**：头像上传（10MB 限制、预签名 PUT + 确认）与移除、昵称修改、邮箱与连接状态查看、设备列表、浅色/深色/跟随系统主题切换（沿用 Editorial Minimal + Sage Green `#8B9A7D` 设计体系）。
+- **个人设置与外观**：头像上传（10MB 限制、预签名 PUT + 确认）与移除、昵称修改、邮箱与连接状态查看、设备列表、浅色/深色/跟随系统主题切换（松针绿主色，栗橙色点缀，支持深色模式）。
 
 ## 多端自适应与折叠屏适配
 

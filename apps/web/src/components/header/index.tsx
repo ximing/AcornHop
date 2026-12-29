@@ -47,9 +47,7 @@ function HeaderInner({ onMenuPress, onSearchPress, onDownloadPress }: HeaderProp
       {onMenuPress && (
         <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2">
           <BrandLogo size={28} className="shrink-0" />
-          <span className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-            Zen Send
-          </span>
+          <span className="text-base font-bold text-[var(--text-primary)]">搬栗鼠</span>
         </div>
       )}
 

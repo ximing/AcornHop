@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>搬栗鼠 AcornHop · 界面预览</title>
+  <link rel="icon" href="../assets/logo.svg">
+  <style>
+    * { box-sizing: border-box }
+    body {
+      --paper: #f2f0e7; --ink: #173d32; --secondary: #536b60; --warm: #ab471c;
+      --surface: #fffdf7; --line: #14382a21; --active: #125345; --on-active: white;
+      margin: 0; color: var(--ink); background: var(--paper);
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
+    }
+    body.dark {
+      --paper: #0d1915; --ink: #f6f3e9; --secondary: #b8cbc0; --warm: #ffae73;
+      --surface: #1e3029; --line: #d4e4d925; --active: #87dbb4; --on-active: #102e23;
+    }
+    main { width: min(1180px, 93%, max(880px, 165svh - 232px)); margin: auto; padding: 26px 0 }
+    header, nav, .name, footer, figcaption { display: flex; align-items: center }
+    header, footer { gap: 16px; justify-content: space-between; flex-wrap: wrap }
+    .name { gap: 13px }
+    .name img { display: block; width: 54px }
+    h1 { margin: 0; font-size: 23px; letter-spacing: .4px; line-height: 1.32 }
+    h1 span { font-size: 18px; letter-spacing: -.5px; color: var(--warm) }
+    p { margin: 3px 0 0; color: var(--secondary); font-size: 13px }
+    nav { padding: 4px; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px }
+    button { border: 0; padding: 9px 15px; font: inherit; color: var(--secondary); background: transparent; font-size: 14px; font-weight: 500; border-radius: 12px; cursor: pointer }
+    button:hover { background: var(--line) }
+    button[aria-pressed=true] { color: var(--on-active); background: var(--active) }
+    section { display: grid; grid-template-columns: .363fr 1fr; gap: clamp(24px, 3vw, 48px); margin: 24px auto 28px }
+    figure { min-width: 0; margin: 0 }
+    figure:first-child { justify-self: center }
+    figcaption { gap: 8px; color: var(--secondary); font-size: 12px; font-weight: 600; margin-bottom: 10px; letter-spacing: .4px }
+    figcaption::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--warm) }
+    figure img { display: block; width: 100%; border-radius: 15px; outline: 1px solid var(--line); box-shadow: 0 16px 40px -18px #20372f35 }
+    figure:first-child img { border-radius: 26px; aspect-ratio: 390 / 844; object-fit: contain; background: #f8f7f2 }
+    figure a { display: block }
+    footer { border-top: 1px solid var(--line); padding-top: 15px; font-size: 13px; color: var(--secondary) }
+    footer div { display: flex; flex-wrap: wrap; gap: 16px }
+    a { text-decoration: none; color: var(--ink) }
+    a:hover { text-decoration: underline }
+    @media (max-width: 800px) {
+      main { width: min(92%, 640px); padding-top: 20px }
+      nav { width: 100% }
+      button { flex: auto; padding: 9px 2px; font-size: 13px }
+      section { grid-template-columns: 1fr }
+      figure:first-child { width: min(76%, 300px) }
+      .name img { width: 46px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="name">
+        <a href="../assets/logo.svg" aria-label="打开矢量图标"><img src="../assets/logo.svg" alt=""></a>
+        <div><h1>搬栗鼠 <span lang="en">AcornHop</span></h1><p>传文件，发文字，随手记笔记</p></div>
+      </div>
+      <nav aria-label="预览场景">
+        <button data-harmony="phone-light" data-web="light" aria-pressed="true">文件传输</button>
+        <button data-harmony="phone-dark" data-web="dark" aria-pressed="false">深色模式</button>
+        <button data-harmony="empty-phone" data-web="empty" aria-pressed="false">首次传输</button>
+        <button data-harmony="notes-phone" data-web="notes" aria-pressed="false">笔记</button>
+        <button data-harmony="login-phone" data-web="login" aria-pressed="false">登录</button>
+      </nav>
+    </header>
+    <section aria-label="点击截图查看原图">
+      <figure>
+        <figcaption>HarmonyOS</figcaption>
+        <a href="../apps/harmony/docs/preview-phone-light.jpg"><img alt="鸿蒙文件传输" src="../apps/harmony/docs/preview-phone-light.jpg"></a>
+      </figure>
+      <figure>
+        <figcaption>Web</figcaption>
+        <a href="../apps/web/docs/acornhop-light.png"><img alt="Web 文件传输" src="../apps/web/docs/acornhop-light.png"></a>
+      </figure>
+    </section>
+    <footer>
+      <div>
+        <a href="../apps/harmony/docs/preview-fold-unfolded.jpg">折叠屏双栏</a>
+        <a href="../apps/harmony/docs/preview-tablet-light.jpg">平板三栏</a>
+        <a href="../apps/harmony/docs/preview-notes-tablet-dark.jpg">平板笔记</a>
+      </div>
+      <div>
+        <a href="../assets/logo.png">应用图标</a>
+        <a href="../assets/mascot-hop.png">抱橡果</a>
+        <a href="../assets/mascot-notes.png">写笔记</a>
+      </div>
+    </footer>
+  </main>
+  <script>
+    const buttons = document.querySelectorAll('button')
+    const [phone, web] = document.querySelectorAll('figure img')
+    function show(image, path, label) {
+      image.parentElement.href = path
+      image.alt = label
+      image.src = path
+    }
+    buttons.forEach(button => button.addEventListener('click', () => {
+      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)))
+      const { harmony: nativeView, web: webView } = button.dataset
+      document.body.classList.toggle('dark', webView === 'dark')
+      show(phone, '../apps/harmony/docs/preview-' + nativeView + '.jpg', '鸿蒙' + button.textContent)
+      show(web, '../apps/web/docs/acornhop-' + webView + '.png', 'Web ' + button.textContent)
+    }))
+  </script>
+</body>
+</html>

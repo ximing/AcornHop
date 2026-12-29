@@ -221,9 +221,11 @@ export struct DownloadsView {
 
       if (this.downloads.length === 0) {
         Column({ space: 14 }) {
-          SymbolGlyph($r('sys.symbol.arrow_down_circle'))
-            .fontSize(52)
-            .fontColor([this.palette.action])
+          Image($r('app.media.mascot_hop'))
+            .width(136)
+            .height(112)
+            .objectFit(ImageFit.Contain)
+            .accessibilityLevel('no')
           Text('暂无下载记录')
             .fontSize(16)
             .fontColor(this.palette.secondaryLabel)
