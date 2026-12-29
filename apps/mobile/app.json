@@ -3,7 +3,7 @@
     "name": "搬栗鼠",
     "slug": "zen-send",
     "scheme": "zensend",
-    "version": "1.0.13",
+    "version": "1.0.14",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -18,7 +18,7 @@
       "bundleIdentifier": "com.zensend.app"
     },
     "android": {
-      "versionCode": 1001300,
+      "versionCode": 1001400,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundImage": "./assets/adaptive-icon-background.png",
