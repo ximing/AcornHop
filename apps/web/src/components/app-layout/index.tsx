@@ -11,17 +11,13 @@ import type { TransferSession } from '@zen-send/shared';
 import Sidebar from '../sidebar';
 import Drawer from '../drawer';
 import Header from '../header';
+import FileIcon from '../file-icon';
+import { fileKind } from '../../lib/file-kind';
+import { formatSize } from '../../lib/format-size';
 import Toast from '../toast';
 import NoteSearchDialog from '../note-search-dialog';
 
 const HEADERLESS_PATHS = ['/notes', '/devices', '/settings'];
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-  return `${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`;
-}
 
 function useShowHeader() {
   const { pathname } = useLocation();
@@ -134,7 +130,7 @@ function AppLayoutInner() {
         />
         {/* Panel */}
         <div
-          style={{ width: '85%', minWidth: 380, maxWidth: '85%' }}
+          style={{ width: '85%', minWidth: 'min(380px, 100%)' }}
           className={`absolute right-0 top-0 bottom-0 bg-[var(--bg-primary)] transition-transform duration-250 ease-in-out flex flex-col ${
             downloadDrawerOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
@@ -175,14 +171,16 @@ function AppLayoutInner() {
                   key={download.id}
                   className="flex items-center p-3 rounded-[10px] mb-2 bg-[var(--bg-surface)]"
                 >
-                  <div className="mr-3">
-                    <CheckCircle size={20} className="text-[#22C55E]" />
-                  </div>
+                  <FileIcon
+                    kind={fileKind(download.name, download.type)}
+                    className="mr-3 shrink-0"
+                  />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-[var(--text-primary)] truncate">
                       {download.name}
                     </div>
-                    <div className="text-xs text-[var(--text-secondary)] mt-0.5">
+                    <div className="mt-0.5 flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                      <CheckCircle size={14} className="text-[var(--color-success)]" />
                       下载完成 · {formatSize(download.size)}
                     </div>
                   </div>

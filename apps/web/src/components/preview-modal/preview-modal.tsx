@@ -4,14 +4,10 @@ import { Download, FileText, LoaderCircle, X } from 'lucide-react';
 import { HomeService } from '../../pages/home/home.service';
 import { ApiService } from '../../services/api.service';
 import { ToastService } from '../toast/toast.service';
+import FileIcon from '../file-icon';
+import { fileKind, hasTextFileName } from '../../lib/file-kind';
+import { formatSize } from '../../lib/format-size';
 import { downloadTransferFile } from '../../lib/save-download';
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024).toFixed(1)} MB`;
-  return `${(bytes / 1024).toFixed(1)} GB`;
-}
 
 const isImageType = (contentType?: string) => {
   if (!contentType) return false;
@@ -93,6 +89,11 @@ const PreviewModal = observer(() => {
 
   if (!transfer) return null;
 
+  const fileName = transfer.originalFileName || firstItem?.name;
+  const isMessage = isText && !hasTextFileName(fileName);
+  const name = fileName || '文件预览';
+  const kind = fileKind(name, firstItem?.mimeType, transfer.contentType);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[3px]"
@@ -106,15 +107,19 @@ const PreviewModal = observer(() => {
         aria-labelledby="transfer-preview-title"
       >
         <div className="flex shrink-0 items-center gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
-            <FileText size={19} strokeWidth={1.7} />
-          </div>
+          {isMessage ? (
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
+              <FileText size={19} strokeWidth={1.7} />
+            </div>
+          ) : (
+            <FileIcon kind={kind} className="shrink-0" />
+          )}
           <div className="min-w-0 flex-1">
             <h3
               id="transfer-preview-title"
               className="truncate text-[15px] font-medium text-[var(--text-primary)]"
             >
-              {isText ? '文字消息' : transfer.originalFileName || '文件预览'}
+              {isMessage ? '文字消息' : name}
             </h3>
             <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
               {formatSize(transfer.totalSize)}
@@ -137,11 +142,12 @@ const PreviewModal = observer(() => {
                 {firstItem?.content}
               </pre>
             </div>
-          ) : isImage && imageUrl ? (
+          ) : isImage && imageUrl && !imageLoadFailed ? (
             <div className="flex min-h-[240px] items-center justify-center rounded-[14px] bg-[var(--bg-primary)] p-4">
               <img
                 src={imageUrl}
-                alt={transfer.originalFileName}
+                alt={name}
+                onError={() => setImageLoadFailed(true)}
                 className="max-h-[52vh] max-w-full rounded-[10px] object-contain"
               />
             </div>
@@ -151,9 +157,9 @@ const PreviewModal = observer(() => {
             </div>
           ) : (
             <div className="flex min-h-[260px] flex-col items-center justify-center rounded-[14px] bg-[var(--bg-primary)] px-6 text-center">
-              <FileText size={40} strokeWidth={1.4} className="mb-4 text-[var(--text-muted)]" />
+              <FileIcon kind={kind} size={72} className="mb-4" />
               <p className="max-w-full truncate text-sm font-medium text-[var(--text-primary)]">
-                {transfer.originalFileName}
+                {name}
               </p>
               <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
                 {imageLoadFailed ? '预览加载失败，可以下载后查看' : '此文件暂不支持在线预览'}

@@ -6,8 +6,6 @@ import {
   Check,
   Copy,
   Download,
-  File,
-  Image,
   Link,
   MoreHorizontal,
   QrCode,
@@ -19,15 +17,11 @@ import { ApiService } from '../../services/api.service';
 import { HomeService } from '../../pages/home/home.service';
 import { ToastService } from '../toast/toast.service';
 import { QRCodeDialog } from '../qr-code-dialog';
+import FileIcon from '../file-icon';
+import { fileKind, hasTextFileName } from '../../lib/file-kind';
+import { formatSize } from '../../lib/format-size';
 import { formatTimeOfDay } from '../../lib/format-time-of-day';
 import type { TransferSession } from '@zen-send/shared';
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
-}
 
 function formatBytePair(uploaded: number, total: number): string {
   const divisor =
@@ -226,7 +220,9 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
   const firstItem = transfer.items?.[0];
   const isText = firstItem?.type === 'text';
   const isImage = !isText && isImageMimeType(firstItem?.mimeType);
-  const name = transfer.originalFileName || firstItem?.name || '文件';
+  const fileName = transfer.originalFileName || firstItem?.name;
+  const name = fileName || '文件';
+  const kind = fileKind(name, firstItem?.mimeType, transfer.contentType);
   const size = firstItem?.size
     ? formatSize(firstItem.size)
     : transfer.totalSize
@@ -340,6 +336,7 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
   };
 
   if (isText) {
+    const showFile = hasTextFileName(fileName);
     return (
       <>
         <article className="group relative mx-3 mb-2 rounded-[14px] border border-[var(--border-subtle)]/55 bg-[var(--bg-surface)]/70 px-4 py-3.5 transition-[background-color,border-color,box-shadow] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] hover:shadow-[0_4px_18px_-14px_rgba(44,44,44,0.22)]">
@@ -347,8 +344,16 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
             type="button"
             onClick={() => onPreview(transfer)}
             className="block w-full rounded-md text-left"
-            aria-label="预览文字"
+            aria-label={showFile ? `预览文件 ${name}` : '预览文字'}
           >
+            {showFile && (
+              <div className="mb-2 flex items-center gap-2">
+                <FileIcon kind={kind} size={28} className="shrink-0" />
+                <span className="truncate text-sm font-medium text-[var(--text-primary)]">
+                  {name}
+                </span>
+              </div>
+            )}
             <div
               ref={contentAreaRef}
               className={`whitespace-pre-wrap break-words text-[14px] leading-[1.7] text-[var(--text-primary)] ${
@@ -406,18 +411,17 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
   }
 
   const thumbnail = (
-    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[13px] border border-[var(--border-subtle)]/50 bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center">
       {isImage && thumbnailUrl ? (
-        <img src={thumbnailUrl} alt="" draggable={false} className="h-full w-full object-cover" />
-      ) : isImage ? (
-        <Image size={21} strokeWidth={1.7} />
+        <img
+          src={thumbnailUrl}
+          alt=""
+          draggable={false}
+          onError={() => setThumbnailUrl(null)}
+          className="h-full w-full rounded-[13px] border border-[var(--border-subtle)]/50 object-cover"
+        />
       ) : (
-        <File size={21} strokeWidth={1.7} />
-      )}
-      {isUploading && uploadingFile && (
-        <span className="absolute inset-0 flex items-center justify-center bg-[color-mix(in_srgb,var(--primary)_45%,transparent)] text-[11px] font-semibold tabular-nums text-white">
-          {Math.round(uploadingFile.progress)}%
-        </span>
+        <FileIcon kind={kind} />
       )}
     </div>
   );
@@ -440,10 +444,11 @@ function TransferItemInner({ transfer, onPreview, onDownload, onDelete }: Transf
             {isUploading && uploadingFile ? (
               <div className="mt-1.5">
                 <div className="flex items-center justify-between gap-3 text-[11px] tabular-nums">
-                  <span className="text-[var(--text-secondary)]">
-                    {uploadingFile.status === 'pending' ? '等待上传' : '正在上传'}
+                  <span className="shrink-0 text-[var(--text-secondary)]">
+                    {uploadingFile.status === 'pending' ? '等待上传' : '正在上传'} ·{' '}
+                    {Math.round(uploadingFile.progress)}%
                   </span>
-                  <span className="text-[var(--text-secondary)]">
+                  <span className="text-right text-[var(--text-secondary)]">
                     {formatBytePair(uploadingFile.uploadedBytes ?? 0, uploadingFile.size)}
                     {uploadingFile.speed ? ` · ${formatSize(uploadingFile.speed)}/s` : ''}
                   </span>
