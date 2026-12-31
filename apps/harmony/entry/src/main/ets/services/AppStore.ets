@@ -33,6 +33,7 @@ import { StorageService } from './StorageService';
 import { ApiClient } from './ApiClient';
 import { SocketClient } from './SocketClient';
 import { getHarmonyDeviceName } from './PlatformService';
+import { createAttempt, OidcAttempt, OidcStatus, oidcErrorText, parseCallback, startUrl } from './Oidc';
 
 const TRANSFERS_PAGE_LIMIT = 50;
 const INLINE_TEXT_MAX_BYTES = 10 * 1024;
@@ -47,6 +48,11 @@ interface LoginBody {
 
 interface RefreshBody {
   refreshToken: string;
+}
+
+interface OidcExchangeBody {
+  code: string;
+  verifier: string;
 }
 
 interface InitTransferBody {
@@ -98,6 +104,7 @@ export class AppStore {
   refreshToken: string | null = null;
   user: AuthUser | null = null;
   serverUrl: string = DEFAULT_SERVER_URL;
+  private oidcAttempt: OidcAttempt | null = null;
   deviceId: string = 'harmony-device';
   themePreference: ThemePreference = 'system';
 
@@ -297,6 +304,41 @@ export class AppStore {
   async loginWithQr(tokens: AuthTokens, rawServerUrl: string): Promise<void> {
     const normalized = await this.storage.saveServerUrl(rawServerUrl);
     this.serverUrl = normalized;
+    await this.applyAuthenticatedTokens(tokens);
+  }
+
+  async oidcEnabled(rawServerUrl: string): Promise<boolean> {
+    const normalized = normalizeServerUrl(rawServerUrl);
+    if (!normalized.startsWith('https://') && !normalized.startsWith('http://')) {
+      return false;
+    }
+    const status = await this.api.getPlain<OidcStatus>('/api/auth/oidc/status', normalized);
+    return status !== null && status.enabled === true;
+  }
+
+  beginOidc(rawServerUrl: string): string {
+    const attempt = createAttempt(normalizeServerUrl(rawServerUrl), Date.now());
+    this.oidcAttempt = attempt;
+    return startUrl(attempt);
+  }
+
+  async completeOidc(uri: string): Promise<void> {
+    const attempt = this.oidcAttempt;
+    const parsed = parseCallback(uri);
+    if (attempt === null || parsed === null || Date.now() - attempt.started > 600000 || parsed.state !== attempt.state) {
+      throw new Error(oidcErrorText('OIDC_STATE'));
+    }
+    if (parsed.error.length > 0) {
+      this.oidcAttempt = null;
+      throw new Error(oidcErrorText(parsed.error));
+    }
+    if (parsed.code.length === 0) {
+      throw new Error(oidcErrorText('OIDC_STATE'));
+    }
+    const body: OidcExchangeBody = { code: parsed.code, verifier: attempt.verifier };
+    const tokens = await this.api.post<AuthTokens>('/api/auth/oidc/exchange', body, false, attempt.server);
+    this.oidcAttempt = null;
+    this.serverUrl = await this.storage.saveServerUrl(attempt.server);
     await this.applyAuthenticatedTokens(tokens);
   }
 

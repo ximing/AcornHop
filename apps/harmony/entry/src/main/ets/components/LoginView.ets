@@ -1,4 +1,4 @@
-import { common } from '@kit.AbilityKit';
+import { common, OpenLinkOptions } from '@kit.AbilityKit';
 import { ThemePalette } from '../theme/ThemeTokens';
 import { AppStore } from '../services/AppStore';
 import { scanQrCode } from '../services/PlatformService';
@@ -19,11 +19,56 @@ export struct LoginView {
   @State isRegisterMode: boolean = false;
   @State isLoading: boolean = false;
   @State errorMessage: string = '';
+  @StorageLink('oidcCallback') @Watch('onOidcCallback') oidcCallback: string = '';
 
   private store: AppStore = AppStore.getInstance();
 
   aboutToAppear(): void {
     this.serverUrl = this.initialServerUrl || this.store.serverUrl || DEFAULT_SERVER_URL;
+    if (this.oidcCallback.length > 0) {
+      this.onOidcCallback();
+    }
+  }
+
+  private onOidcCallback(): void {
+    const uri = this.oidcCallback;
+    if (uri.length === 0) {
+      return;
+    }
+    AppStorage.setOrCreate('oidcCallback', '');
+    void this.finishOidc(uri);
+  }
+
+  private async finishOidc(uri: string): Promise<void> {
+    this.isLoading = true;
+    this.errorMessage = '';
+    try {
+      await this.store.completeOidc(uri);
+    } catch (err) {
+      this.errorMessage = err instanceof Error ? err.message : '统一账号登录没有完成';
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  private async handleOidc(): Promise<void> {
+    this.isLoading = true;
+    this.errorMessage = '';
+    try {
+      const enabled = await this.store.oidcEnabled(this.serverUrl);
+      if (!enabled) {
+        this.errorMessage = '这台服务器没有开启统一登录';
+        return;
+      }
+      const url = this.store.beginOidc(this.serverUrl);
+      const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      const options: OpenLinkOptions = { appLinkingOnly: false };
+      await context.openLink(url, options);
+    } catch (err) {
+      this.errorMessage = err instanceof Error ? err.message : '统一账号登录没有完成';
+    } finally {
+      this.isLoading = false;
+    }
   }
 
   private async handleSubmit(): Promise<void> {
@@ -133,6 +178,24 @@ export struct LoginView {
       }
       .alignItems(HorizontalAlign.Start)
       .width('100%')
+
+      if (!this.isRegisterMode) {
+        Button({ type: ButtonType.Normal, stateEffect: true }) {
+          Text('统一登录')
+            .fontSize(15)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.palette.accent)
+        }
+        .width('100%')
+        .height(46)
+        .backgroundColor(this.palette.accentSoft)
+        .borderRadius(10)
+        .enabled(!this.isLoading)
+        .opacity(this.isLoading ? 0.7 : 1)
+        .onClick(() => {
+          void this.handleOidc();
+        })
+      }
 
       Column({ space: 6 }) {
         Text('邮箱')

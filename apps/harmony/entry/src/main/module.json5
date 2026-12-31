@@ -59,6 +59,21 @@
                 "maxFileSupported": 20
               }
             ]
+          },
+          {
+            "actions": [
+              "ohos.want.action.viewData",
+              ""
+            ],
+            "entities": [
+              "entity.system.browsable"
+            ],
+            "uris": [
+              {
+                "scheme": "zensend",
+                "host": "auth"
+              }
+            ]
           }
         ]
       }

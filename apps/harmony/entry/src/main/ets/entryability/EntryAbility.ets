@@ -3,6 +3,7 @@ import { display, KeyboardAvoidMode, window } from '@kit.ArkUI';
 import { projectHinge, Rect } from '../model/Viewport';
 import { AppStore } from '../services/AppStore';
 import { readIncomingSystemShare } from '../services/PlatformService';
+import { OIDC_CALLBACK_PREFIX } from '../services/Oidc';
 
 export default class EntryAbility extends UIAbility {
   private mainWindow: window.Window | null = null;
@@ -19,6 +20,10 @@ export default class EntryAbility extends UIAbility {
   }
 
   private async handleIncomingWant(want: Want): Promise<void> {
+    const uri = want.uri ?? '';
+    if (uri.startsWith(OIDC_CALLBACK_PREFIX)) {
+      AppStorage.setOrCreate('oidcCallback', uri);
+    }
     if (
       want.action === 'ohos.want.action.sendData' ||
       want.action === 'ohos.want.action.sendMultipleData'

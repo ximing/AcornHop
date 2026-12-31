@@ -206,6 +206,19 @@ export class ApiClient {
     return this.requestRaw<T>('GET', path, undefined, true);
   }
 
+  async getPlain<T>(path: string, overrideBaseUrl?: string): Promise<T | null> {
+    const base = overrideBaseUrl ? overrideBaseUrl : this.hooks.getServerUrl();
+    try {
+      const response = await this.executeJsonRequest(`${base}${path}`, 'GET', undefined, false);
+      if (response.statusCode < 200 || response.statusCode >= 300 || response.bodyText.length === 0) {
+        return null;
+      }
+      return JSON.parse(response.bodyText) as T;
+    } catch {
+      return null;
+    }
+  }
+
   async post<T>(
     path: string,
     body?: Object,
