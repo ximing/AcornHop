@@ -2,9 +2,9 @@
 
 <img src="assets/logo.svg" width="88" alt="AcornHop">
 
-Share files, send text, and sync notes across your phone, tablet, and computer.
+Drag a PDF into your computer's browser and open it from the transfer history on your phone. Paste text for a quick handoff or keep an editable checklist in synced notes.
 
-[Open AcornHop](https://acornhop.aimo.plus) · [Downloads](https://github.com/ximing/AcornHop/releases) · [HarmonyOS privacy policy](https://acornhop.aimo.plus/harmony-privacy.html)
+**[Open AcornHop](https://acornhop.aimo.plus/)** · [Android and desktop downloads](https://github.com/ximing/AcornHop/releases) · [Native HarmonyOS client](apps/harmony/README.md) · [Screenshots](https://ximing.ren/works/acornhop/) · [HarmonyOS privacy policy](https://acornhop.aimo.plus/harmony-privacy.html)
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20HarmonyOS%20%7C%20Android%20%7C%20iOS%20%7C%20Web-blue" alt="Platforms">

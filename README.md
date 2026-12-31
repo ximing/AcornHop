@@ -2,9 +2,9 @@
 
 <img src="assets/logo.svg" width="88" alt="搬栗鼠">
 
-在自己的手机、平板和电脑之间传文件、发文字、同步笔记。
+把 PDF 拖进电脑浏览器，在手机的传输记录里打开它。只想发一段话时直接粘贴，来回要改的清单可以留在同步笔记里。
 
-[打开搬栗鼠](https://acornhop.aimo.plus) · [下载安装包](https://github.com/ximing/AcornHop/releases) · [鸿蒙隐私政策](https://acornhop.aimo.plus/harmony-privacy.html)
+**[打开搬栗鼠网页版](https://acornhop.aimo.plus/)** · [Android 和桌面安装包](https://github.com/ximing/AcornHop/releases) · [鸿蒙原生版](apps/harmony/README.md) · [多端传输图集](https://ximing.ren/works/acornhop/) · [鸿蒙隐私政策](https://acornhop.aimo.plus/harmony-privacy.html)
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20HarmonyOS%20%7C%20Android%20%7C%20iOS%20%7C%20Web-blue" alt="Platforms">
